@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Risk Assessment — {SCENARIO_NAME}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --c-low: #22c55e; --c-low-bg: #f0fdf4; --c-low-soft: #bbf7d0; --c-low-deep: #15803d;
+      --c-med: #eab308; --c-med-bg: #fefce8; --c-med-soft: #fde68a; --c-med-deep: #a16207;
+      --c-high: #f97316; --c-high-bg: #fff7ed; --c-high-soft: #fed7aa; --c-high-deep: #c2410c;
+      --c-crit: #ef4444; --c-crit-bg: #fef2f2; --c-crit-soft: #fecaca; --c-crit-deep: #b91c1c;
+
+      /* surfaces */
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #fafbfc;
+      --surface-hover: #f3f4f6;
+
+      /* text / borders (semantic, swapped in dark mode) */
+      --text-1: #0b0f19;
+      --text-2: #374151;
+      --text-3: #6b7280;
+      --text-4: #9ca3af;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --border-soft: #f1f2f4;
+
+      /* legacy greyscale (kept for any server-rendered classes referencing them) */
+      --g50: var(--surface-2); --g100: var(--surface-hover); --g200: var(--border); --g300: var(--border-strong);
+      --g400: var(--text-4); --g500: var(--text-3); --g600: #4b5563; --g700: var(--text-2);
+      --g800: #1f2937; --g900: var(--text-1);
+
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', Consolas, monospace;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,0.04);
+      --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+      --shadow-md: 0 6px 16px -4px rgba(15,23,42,0.08), 0 2px 6px -2px rgba(15,23,42,0.05);
+      --shadow-lg: 0 20px 40px -12px rgba(15,23,42,0.15), 0 8px 16px -8px rgba(15,23,42,0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b0f19;
+      --surface: #121826;
+      --surface-2: #0f1421;
+      --surface-hover: #1a2132;
+
+      --text-1: #f1f5f9;
+      --text-2: #cbd5e1;
+      --text-3: #94a3b8;
+      --text-4: #64748b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --border-soft: #1a2132;
+
+      --g50: var(--surface-2); --g100: var(--surface-hover); --g200: var(--border); --g300: var(--border-strong);
+      --g400: var(--text-4); --g500: var(--text-3); --g600: #94a3b8; --g700: var(--text-2);
+      --g800: #e2e8f0; --g900: var(--text-1);
+
+      --c-low-bg: rgba(34,197,94,0.10); --c-low-soft: rgba(34,197,94,0.25);
+      --c-med-bg: rgba(234,179,8,0.10);  --c-med-soft: rgba(234,179,8,0.25);
+      --c-high-bg: rgba(249,115,22,0.10); --c-high-soft: rgba(249,115,22,0.25);
+      --c-crit-bg: rgba(239,68,68,0.10);  --c-crit-soft: rgba(239,68,68,0.25);
+
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+      --shadow:    0 2px 6px rgba(0,0,0,0.45);
+      --shadow-md: 0 8px 20px -6px rgba(0,0,0,0.55);
+      --shadow-lg: 0 24px 48px -12px rgba(0,0,0,0.7);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      color: var(--text-1);
+      background: var(--bg);
+      line-height: 1.55;
+      font-feature-settings: "cv11", "ss01", "ss03";
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 24px 20px 64px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    .mono { font-family: var(--mono); font-feature-settings: "tnum" 1; }
+    .muted { color: var(--text-3); }
+    .label-sm { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); }
+
+    /* === STICKY TOP BAR === */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 16px;
+      background: color-mix(in oklab, var(--surface) 85%, transparent);
+      backdrop-filter: saturate(180%) blur(14px);
+      -webkit-backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--border);
+      transform: translateY(-110%);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), opacity 0.25s ease;
+    }
+    .topbar.visible { transform: translateY(0); opacity: 1; }
+    .topbar .tb-scenario {
+      font-weight: 700; font-size: 13px; color: var(--text-1);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      min-width: 0; flex: 1;
+    }
+    .topbar .tb-chip {
+      font-family: var(--mono); font-size: 11px; font-weight: 800; letter-spacing: 1px;
+      color: white; padding: 3px 10px; border-radius: 999px;
+      background: var(--tier-color, #64748b);
+      flex-shrink: 0;
+    }
+    .topbar .tb-exposure { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text-2); flex-shrink: 0; }
+    .topbar .tb-sep { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
+    .topbar .tb-btn {
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-2); padding: 5px 10px; border-radius: 8px;
+      font-family: var(--sans); font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s ease; flex-shrink: 0;
+    }
+    .topbar .tb-btn:hover { background: var(--surface-hover); color: var(--text-1); border-color: var(--border-strong); }
+    .topbar .tb-btn svg { width: 14px; height: 14px; }
+    .topbar .tb-btn.copied { background: var(--c-low-bg); border-color: var(--c-low-soft); color: var(--c-low-deep); }
+    @media (max-width: 640px) {
+      .topbar .tb-exposure, .topbar .tb-sep { display: none; }
+      .topbar .tb-btn span { display: none; }
+    }
+
+    /* === HERO === */
+    .hero {
+      background: linear-gradient(135deg, var(--tier-color), color-mix(in oklab, var(--tier-color) 75%, #000 25%));
+      color: white; padding: 40px 36px 32px; border-radius: var(--radius-lg);
+      margin-bottom: 24px; box-shadow: var(--shadow-md);
+      position: relative; overflow: hidden;
+      isolation: isolate;
+    }
+    .hero::before {
+      content: attr(data-watermark);
+      position: absolute; top: 50%; right: -30px; transform: translateY(-50%);
+      font-family: var(--mono); font-weight: 900;
+      font-size: 280px; line-height: 0.8;
+      color: rgba(255,255,255,0.09); letter-spacing: -10px;
+      pointer-events: none; user-select: none;
+      z-index: -1;
+    }
+    .hero::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 0% 0%, rgba(255,255,255,0.15), transparent 50%);
+      pointer-events: none; z-index: -1;
+    }
+    .hero .tier-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+      padding: 6px 16px; border-radius: 20px;
+      font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .hero .tier-badge::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: white; box-shadow: 0 0 8px rgba(255,255,255,0.8);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot { 0%,100% { opacity: 0.9; } 50% { opacity: 0.4; } }
+    .hero h1 {
+      font-size: 28px; font-weight: 800; margin-bottom: 12px;
+      line-height: 1.2; letter-spacing: -0.02em;
+    }
+    .hero .bottom-line { font-size: 16px; opacity: 0.95; margin-bottom: 8px; line-height: 1.55; max-width: 72ch; }
+    .hero .top-mitigation { font-size: 14px; opacity: 0.78; font-style: italic; max-width: 72ch; }
+
+    /* === CARDS === */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-header h2 {
+      font-size: 12px; font-weight: 700; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: 0.8px;
+    }
+    .card-header .expand-toggle, .card-header .mit-reset {
+      font-size: 12px; color: var(--text-4); cursor: pointer;
+      border: 1px solid transparent; background: none; padding: 4px 10px;
+      border-radius: 6px; font-family: var(--sans); font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .card-header .expand-toggle:hover { color: var(--text-1); background: var(--surface-hover); }
+    .card-header .mit-reset { border-color: var(--border); color: var(--text-3); }
+    .card-header .mit-reset:hover { color: var(--text-1); background: var(--surface-hover); border-color: var(--border-strong); }
+
+    /* === DIMENSIONS === */
+    .dim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .dim-row {
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer; padding: 8px 10px; border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+    .dim-row:hover { background: var(--surface-hover); }
+    .dim-label {
+      width: 28px; font-weight: 800; font-size: 13px;
+      color: var(--text-3); font-family: var(--mono);
+    }
+    .dim-name {
+      font-size: 11px; color: var(--text-4); width: 84px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600;
+    }
+    .dim-bar-track {
+      flex: 1; height: 24px; background: var(--surface-hover);
+      border-radius: 6px; overflow: hidden; position: relative;
+      border: 1px solid var(--border-soft);
+    }
+    .dim-bar-fill {
+      height: 100%; border-radius: 5px; width: 0%;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+      position: relative; z-index: 2;
+    }
+    .dim-bar-ghost {
+      position: absolute; top: 0; height: 100%;
+      border-right: 2px dashed rgba(100,116,139,0.6);
+      width: 0%; opacity: 0;
+      transition: width 0.6s cubic-bezier(0.22,1,0.36,1), opacity 0.25s ease;
+      z-index: 3; pointer-events: none;
+    }
+    .dim-bar-ghost::after {
+      content: attr(data-baseline);
+      position: absolute; top: 50%; right: -8px; transform: translate(100%, -50%);
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      color: var(--text-4); padding: 1px 4px; border-radius: 3px;
+      background: var(--surface); border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .dim-row.changed .dim-bar-ghost { opacity: 1; }
+    .dim-score {
+      width: 30px; font-weight: 800; font-size: 17px;
+      text-align: right; font-family: var(--mono);
+      transition: color 0.25s ease;
+    }
+    .dim-delta {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 4px; margin-left: 2px;
+      opacity: 0; transform: translateX(-4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .dim-row.changed .dim-delta { opacity: 1; transform: translateX(0); }
+    .dim-delta.better { color: var(--c-low-deep); background: var(--c-low-bg); }
+    .dim-delta.worse { color: var(--c-crit-deep); background: var(--c-crit-bg); }
+    .dim-full-row { grid-column: 1 / -1; }
+
+    .damage-display {
+      text-align: center; font-size: 22px; font-weight: 800;
+      color: var(--text-1); padding: 16px;
+      background: linear-gradient(135deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border); border-radius: 10px;
+      margin-top: 12px; font-family: var(--mono);
+      letter-spacing: -0.01em;
+    }
+    .damage-display .label {
+      font-size: 10px; font-weight: 700; color: var(--text-4);
+      text-transform: uppercase; letter-spacing: 1.2px;
+      margin-bottom: 4px; font-family: var(--sans);
+    }
+
+    .bar-low { background: linear-gradient(90deg, var(--c-low), #16a34a); }
+    .bar-med { background: linear-gradient(90deg, var(--c-med), #ca8a04); }
+    .bar-high { background: linear-gradient(90deg, var(--c-high), #ea580c); }
+    .bar-crit { background: linear-gradient(90deg, var(--c-crit), #dc2626); }
+    .score-low { color: var(--c-low); } .score-med { color: var(--c-med); }
+    .score-high { color: var(--c-high); } .score-crit { color: var(--c-crit); }
+
+    /* === Consensus Hero === */
+    .consensus-hero {
+      text-align: center; padding: 30px 24px 24px;
+      border-radius: var(--radius); margin-bottom: 4px;
+      position: relative; overflow: hidden;
+      background: var(--tier-color);
+      transition: background-color 0.3s ease;
+    }
+    .consensus-hero::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.15), transparent 60%);
+      pointer-events: none;
+    }
+    .consensus-hero .ch-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.8px; opacity: 0.75; margin-bottom: 8px;
+    }
+    .consensus-hero .ch-tier {
+      font-size: 48px; font-weight: 900; letter-spacing: 3px;
+      line-height: 1; font-family: var(--mono);
+    }
+    .consensus-hero .ch-exposure {
+      font-size: 18px; font-weight: 700; margin-top: 12px; opacity: 0.95;
+      font-family: var(--mono);
+    }
+    .consensus-hero .ch-exposure .ch-exp-label {
+      font-size: 10px; font-weight: 600; opacity: 0.75;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      font-family: var(--sans); display: block; margin-bottom: 2px;
+    }
+    .consensus-hero .ch-agreement { font-size: 12px; margin-top: 12px; opacity: 0.8; }
+    .consensus-hero .ch-divergence {
+      font-size: 12px; margin-top: 10px; opacity: 0.9;
+      background: rgba(0,0,0,0.15); padding: 6px 14px; border-radius: 6px;
+      display: inline-block;
+    }
+
+    /* === Evidence Table === */
+    .evidence-table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+    .evidence-table th {
+      text-align: left; font-size: 10px; font-weight: 700; color: var(--text-4);
+      text-transform: uppercase; letter-spacing: 0.7px; padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .evidence-table td { padding: 14px 12px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+    .evidence-table tr:last-child td { border-bottom: none; }
+    .evidence-table tbody tr { transition: background 0.15s ease; }
+    .evidence-table tbody tr:hover { background: var(--surface-hover); }
+    .evidence-table .et-name { font-size: 13px; font-weight: 600; color: var(--text-1); }
+    .evidence-table .et-audience { font-size: 11px; color: var(--text-4); margin-top: 2px; }
+    .evidence-table .et-score {
+      font-family: var(--mono); font-size: 20px; font-weight: 900;
+      text-align: center; width: 60px; transition: color 0.25s ease;
+    }
+    .evidence-table .et-tier-pill {
+      display: inline-block; padding: 3px 10px; border-radius: 10px;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.8px; color: white;
+      font-family: var(--mono);
+    }
+    .tier-pill-low { background: var(--c-low); }
+    .tier-pill-med { background: var(--c-med); color: #78350f; }
+    .tier-pill-high { background: var(--c-high); }
+    .tier-pill-crit { background: var(--c-crit); }
+    .evidence-table .et-insight { font-size: 13px; color: var(--text-2); line-height: 1.55; }
+    .evidence-table .et-insight strong { color: var(--text-1); }
+
+    /* Calc expander */
+    .calc-expand-row td { padding: 0 12px 16px; }
+    .calc-expand-btn {
+      font-size: 12px; color: var(--text-4); cursor: pointer; border: none;
+      background: none; font-family: var(--sans); padding: 8px 0; font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    .calc-expand-btn:hover { color: var(--text-1); }
+    .calc-panel {
+      font-family: var(--mono); font-size: 11px; color: var(--text-3);
+      background: var(--surface-2); padding: 14px 16px; border-radius: 8px;
+      white-space: pre-wrap; line-height: 1.65; margin-top: 8px;
+      display: none; border: 1px solid var(--border-soft);
+    }
+    .calc-panel.open { display: block; }
+    .calc-panel strong { color: var(--text-1); }
+
+    /* === Accordions === */
+    .accordion {
+      border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 8px; overflow: hidden;
+      background: var(--surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .accordion[data-open="true"] { box-shadow: var(--shadow-sm); border-color: var(--border-strong); }
+    .accordion-trigger {
+      width: 100%; padding: 14px 18px; font-weight: 600; font-size: 14px;
+      cursor: pointer; background: transparent; border: none;
+      display: flex; align-items: center; gap: 12px;
+      font-family: var(--sans); color: var(--text-1); text-align: left;
+      transition: background 0.15s ease;
+    }
+    .accordion-trigger:hover { background: var(--surface-hover); }
+    .accordion-trigger .chevron {
+      font-size: 10px; color: var(--text-4); transition: transform 0.25s ease; flex-shrink: 0;
+    }
+    .accordion[data-open="true"] .accordion-trigger .chevron { transform: rotate(90deg); }
+    .accordion-trigger .badge {
+      margin-left: auto; font-family: var(--mono); font-size: 13px;
+      font-weight: 800; padding: 3px 11px; border-radius: 12px;
+      background: var(--surface-hover); color: var(--text-2);
+    }
+    .accordion-panel { max-height: 0; overflow: hidden; transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .accordion[data-open="true"] .accordion-panel { max-height: 3000px; }
+    .accordion-content { padding: 4px 18px 18px; border-top: 1px solid var(--border-soft); }
+    .accordion-content p { margin: 12px 0; color: var(--text-2); font-size: 14px; line-height: 1.7; }
+    .accordion-content h4 {
+      font-size: 11px; font-weight: 700; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: 0.7px;
+      margin-top: 18px; margin-bottom: 10px;
+    }
+    .accordion-content ul { padding-left: 18px; }
+    .accordion-content li { font-size: 13px; color: var(--text-2); margin-bottom: 6px; line-height: 1.55; }
+    .accordion-content .src { color: var(--text-4); font-style: italic; font-size: 12px; }
+
+    /* === Component Tables === */
+    .comp-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .comp-table th {
+      text-align: left; font-weight: 700; color: var(--text-3);
+      padding: 10px; border-bottom: 1px solid var(--border);
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px;
+    }
+    .comp-table td { padding: 10px; border-bottom: 1px solid var(--border-soft); color: var(--text-2); }
+    .comp-table tr:last-child td { border-bottom: none; }
+    .comp-table .amt { font-family: var(--mono); font-weight: 700; white-space: nowrap; color: var(--text-1); }
+
+    /* === Cascade === */
+    .cascade-wrap { text-align: left; padding: 8px 0; }
+    .cascade-node {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+      border-radius: 8px; margin-bottom: 4px; font-size: 13px;
+      transition: background 0.15s ease; cursor: default; color: var(--text-2);
+    }
+    .cascade-node:hover { background: var(--surface-hover); }
+    .cascade-node.primary { background: var(--surface-hover); font-weight: 700; color: var(--text-1); }
+    .cascade-node .node-prob {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
+    }
+    .cascade-node .node-dmg { font-family: var(--mono); font-size: 11px; color: var(--text-3); margin-left: auto; }
+    .cascade-children { margin-left: 24px; padding-left: 14px; border-left: 2px solid var(--border); }
+    .cascade-trigger-text { font-size: 10px; color: var(--text-4); margin-left: 4px; }
+
+    /* === Mitigations === */
+    .mitigation-card {
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 10px;
+      display: flex; align-items: flex-start; gap: 14px;
+      transition: all 0.2s ease;
+      background: var(--surface);
+      position: relative;
+    }
+    .mitigation-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+    .mitigation-card.active {
+      border-color: var(--c-low); background: var(--c-low-bg);
+      box-shadow: 0 0 0 1px var(--c-low-soft);
+    }
+    .mitigation-card.preview {
+      border-color: var(--c-low-soft);
+      background: color-mix(in oklab, var(--c-low-bg) 60%, transparent);
+    }
+    .mit-toggle {
+      flex-shrink: 0; width: 44px; height: 24px;
+      border-radius: 12px; background: var(--border-strong);
+      border: none; cursor: pointer; position: relative;
+      transition: background 0.2s ease; margin-top: 2px;
+    }
+    .mit-toggle::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: white; box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease;
+    }
+    .mit-toggle.on { background: var(--c-low); }
+    .mit-toggle.on::after { transform: translateX(20px); }
+    .mit-body { flex: 1; min-width: 0; }
+    .mit-body .mit-desc { font-size: 14px; font-weight: 600; color: var(--text-1); margin-bottom: 4px; line-height: 1.45; }
+    .mit-body .mit-meta { font-size: 12px; color: var(--text-4); }
+    .mit-body .mit-impact {
+      font-size: 12px; font-family: var(--mono); color: var(--c-low-deep);
+      font-weight: 700; margin-top: 6px; display: none;
+    }
+    .mitigation-card.active .mit-impact,
+    .mitigation-card.preview .mit-impact { display: block; }
+    .mit-reset {
+      font-size: 12px; color: var(--text-4); cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface);
+      padding: 4px 12px; border-radius: 6px; font-family: var(--sans);
+      font-weight: 500; transition: all 0.15s ease;
+    }
+    .mit-reset:hover { color: var(--text-1); border-color: var(--border-strong); background: var(--surface-hover); }
+
+    /* === Mitigation Summary Bar === */
+    .mit-summary {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+      padding: 12px 16px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 14px;
+      font-size: 13px; color: var(--text-2);
+    }
+    .mit-summary .mit-active-count { font-family: var(--mono); font-weight: 800; color: var(--text-1); font-size: 16px; }
+    .mit-summary .mit-net-change { font-family: var(--mono); font-weight: 700; font-size: 12px; }
+
+    .exposure-delta {
+      flex-basis: 100%; display: flex; flex-direction: column; gap: 6px;
+      padding-top: 10px; border-top: 1px dashed var(--border);
+      opacity: 0; max-height: 0; overflow: hidden;
+      transition: opacity 0.3s ease, max-height 0.3s ease, padding-top 0.3s ease;
+    }
+    .exposure-delta.visible { opacity: 1; max-height: 120px; }
+    .exposure-delta .ed-labels {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 11px; color: var(--text-4);
+      text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;
+    }
+    .exposure-delta .ed-values {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-family: var(--mono); font-size: 13px; font-weight: 700;
+    }
+    .exposure-delta .ed-val-base { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--text-4); }
+    .exposure-delta .ed-val-now { color: var(--c-low-deep); font-size: 14px; }
+    .exposure-delta .ed-bar-wrap {
+      position: relative; height: 8px; background: var(--surface-hover);
+      border-radius: 4px; overflow: hidden;
+    }
+    .exposure-delta .ed-bar-base {
+      position: absolute; top: 0; left: 0; height: 100%; width: 100%;
+      background: var(--text-4); opacity: 0.3;
+    }
+    .exposure-delta .ed-bar-now {
+      position: absolute; top: 0; left: 0; height: 100%;
+      background: linear-gradient(90deg, var(--c-low), #16a34a);
+      width: 100%;
+      transition: width 0.6s cubic-bezier(0.22,1,0.36,1);
+    }
+
+    /* === Findings === */
+    .findings-list { list-style: none; padding: 0; }
+    .findings-list li {
+      padding: 12px 0; border-bottom: 1px solid var(--border-soft);
+      font-size: 14px; line-height: 1.55; display: flex;
+      align-items: flex-start; gap: 10px; color: var(--text-2);
+    }
+    .findings-list li:last-child { border-bottom: none; }
+    .findings-list .finding-num {
+      flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--surface-hover); font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-3); margin-top: 1px;
+      font-family: var(--mono);
+    }
+
+    /* === Data Gap Cards === */
+    .gap-card {
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px 18px; margin-bottom: 10px; position: relative;
+      background: var(--surface);
+    }
+    .gap-card-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .gap-impact-dot { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; }
+    .gap-impact-high { background: var(--c-high); }
+    .gap-impact-med { background: var(--c-med); }
+    .gap-impact-low { background: var(--c-low); }
+    .gap-title { font-size: 14px; font-weight: 600; color: var(--text-1); flex: 1; }
+    .gap-impact-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; padding: 3px 8px; border-radius: 10px; flex-shrink: 0;
+    }
+    .gap-impact-label.high { background: var(--c-high-bg); color: var(--c-high-deep); }
+    .gap-impact-label.med { background: var(--c-med-bg); color: var(--c-med-deep); }
+    .gap-impact-label.low { background: var(--c-low-bg); color: var(--c-low-deep); }
+    .gap-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-top: 10px; }
+    .gap-detail-item { font-size: 12px; }
+    .gap-detail-label {
+      font-weight: 700; color: var(--text-3); text-transform: uppercase;
+      letter-spacing: 0.4px; font-size: 10px; margin-bottom: 2px;
+    }
+    .gap-detail-value { color: var(--text-2); line-height: 1.45; }
+    .gap-summary-bar {
+      display: flex; align-items: center; gap: 16px;
+      padding: 10px 14px; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 14px; font-size: 12px; color: var(--text-3);
+    }
+    .gap-summary-bar .gap-count { font-family: var(--mono); font-weight: 800; font-size: 18px; color: var(--text-1); }
+    .gap-summary-bar .gap-dots { display: flex; gap: 4px; margin-left: auto; }
+    .gap-summary-bar .gap-dots span { width: 8px; height: 8px; border-radius: 50%; }
+
+    @media (max-width: 768px) { .gap-details { grid-template-columns: 1fr; } }
+
+    /* === Footer === */
+    .footer {
+      text-align: center; padding: 32px 16px 0;
+      font-size: 12px; color: var(--text-4);
+      border-top: 1px solid var(--border); margin-top: 20px;
+    }
+    .qa-badge { display: inline-block; padding: 3px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; font-family: var(--mono); }
+    .qa-high { background: var(--c-low-bg); color: var(--c-low-deep); }
+    .qa-med  { background: var(--c-med-bg); color: var(--c-med-deep); }
+    .qa-low  { background: var(--c-crit-bg); color: var(--c-crit-deep); }
+
+    /* === Responsive === */
+    @media (max-width: 768px) {
+      .formula-grid { grid-template-columns: 1fr; }
+      .dim-grid { grid-template-columns: 1fr; }
+      .viz-row { grid-template-columns: 1fr; }
+      .hero { padding: 28px 22px; }
+      .hero h1 { font-size: 22px; }
+      .hero::before { font-size: 180px; right: -20px; }
+      .dim-name { display: none; }
+      .consensus-hero .ch-tier { font-size: 36px; }
+    }
+
+    /* === Print === */
+    @media print {
+      body { background: white; color: black; }
+      .container { padding: 0; max-width: none; }
+      .topbar { display: none !important; }
+      .hero { break-inside: avoid; box-shadow: none; border: 2px solid #333; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .card { box-shadow: none; break-inside: avoid; border-color: #ccc; }
+      .accordion[data-open="true"] .accordion-panel { max-height: none !important; }
+      .accordion-panel { max-height: 3000px !important; }
+      .formula-grid { grid-template-columns: repeat(3, 1fr) !important; }
+      .mit-toggle { display: none; }
+      .calc-panel { display: block !important; }
+      .no-print { display: none !important; }
+      .consensus-hero, .hero, .tier-pill-low, .tier-pill-med, .tier-pill-high, .tier-pill-crit,
+      .bar-low, .bar-med, .bar-high, .bar-crit {
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+      }
+    }
+
+    /* === Entrance animations (scroll-triggered) === */
+    .animate-in { opacity: 0; transform: translateY(14px); transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22,1,0.36,1); }
+    .animate-in.inview { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-in { opacity: 1; transform: none; transition: none; }
+      .dim-bar-fill, .ed-bar-now, .topbar { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY TOP BAR -->
+  <div class="topbar no-print" id="topbar" style="--tier-color: {TIER_COLOR}">
+    <span class="tb-scenario" title="{SCENARIO_NAME}">{SCENARIO_NAME}</span>
+    <span class="tb-chip" id="tb-chip">{CONSENSUS_TIER}</span>
+    <span class="tb-exposure" id="tb-exposure">{F1_EXPOSURE}</span>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" id="copy-btn" onclick="copySummary()" title="Copy executive summary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Copy</span>
+    </button>
+    <button class="tb-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode">
+      <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </div>
+
+  <div class="container">
+
+    <!-- LEVEL 0: HERO -->
+    <!-- Set --tier-color: LOW=#22c55e MEDIUM=#eab308 HIGH=#f97316 CRITICAL=#ef4444 -->
+    <div class="hero animate-in" style="--tier-color: {TIER_COLOR}" data-watermark="">
+      <div class="tier-badge">{CONSENSUS_TIER}</div>
+      <h1>{SCENARIO_NAME}</h1>
+      <div class="bottom-line">{BOTTOM_LINE}</div>
+      <div class="top-mitigation" id="hero-top-mit">{TOP_MITIGATION}</div>
+    </div>
+
+    <!-- LEVEL 1: DIMENSIONS -->
+    <div class="card animate-in">
+      <div class="card-header">
+        <h2>Dimension Scores</h2>
+        <button class="expand-toggle no-print" onclick="toggleAllAccordions('breakdowns')">Expand All Breakdowns</button>
+      </div>
+      <div class="dim-grid">
+        <div class="dim-row" data-dim="V" onclick="openAccordion('dim-v')" title="Click to see breakdown">
+          <span class="dim-label">V</span><span class="dim-name">Vulnerability</span>
+          <div class="dim-bar-track">
+            <div class="dim-bar-fill {V_BAR_CLASS}" data-target="{V_SCORE}0" style="width:0%"></div>
+            <div class="dim-bar-ghost" data-baseline="{V_SCORE}"></div>
+          </div>
+          <span class="dim-score {V_SCORE_CLASS}" data-countup="{V_SCORE}">{V_SCORE}</span>
+          <span class="dim-delta"></span>
+        </div>
+        <div class="dim-row" data-dim="D" onclick="openAccordion('dim-d')" title="Click to see breakdown">
+          <span class="dim-label">D</span><span class="dim-name">Detection</span>
+          <div class="dim-bar-track">
+            <div class="dim-bar-fill {D_BAR_CLASS}" data-target="{D_SCORE}0" style="width:0%"></div>
+            <div class="dim-bar-ghost" data-baseline="{D_SCORE}"></div>
+          </div>
+          <span class="dim-score {D_SCORE_CLASS}" data-countup="{D_SCORE}">{D_SCORE}</span>
+          <span class="dim-delta"></span>
+        </div>
+        <div class="dim-row" data-dim="E" onclick="openAccordion('dim-e')" title="Click to see breakdown">
+          <span class="dim-label">E</span><span class="dim-name">Enforcement</span>
+          <div class="dim-bar-track">
+            <div class="dim-bar-fill {E_BAR_CLASS}" data-target="{E_SCORE}0" style="width:0%"></div>
+            <div class="dim-bar-ghost" data-baseline="{E_SCORE}"></div>
+          </div>
+          <span class="dim-score {E_SCORE_CLASS}" data-countup="{E_SCORE}">{E_SCORE}</span>
+          <span class="dim-delta"></span>
+        </div>
+        <div class="dim-row" data-dim="A" onclick="openAccordion('dim-a')" title="Click to see breakdown">
+          <span class="dim-label">A</span><span class="dim-name">Adverse Outcome</span>
+          <div class="dim-bar-track">
+            <div class="dim-bar-fill {A_BAR_CLASS}" data-target="{A_SCORE}0" style="width:0%"></div>
+            <div class="dim-bar-ghost" data-baseline="{A_SCORE}"></div>
+          </div>
+          <span class="dim-score {A_SCORE_CLASS}" data-countup="{A_SCORE}">{A_SCORE}</span>
+          <span class="dim-delta"></span>
+        </div>
+        <div class="dim-full-row">
+          <div class="damage-display">
+            <div class="label">Damage Magnitude</div>
+            <span id="dmag-display">{D_MAG_LOW} &ndash; {D_MAG_HIGH}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL 1: CONSENSUS HERO + EVIDENCE TABLE -->
+    <div class="card animate-in" id="formulas-card">
+      <!-- Consensus Hero -->
+      <div class="consensus-hero" style="background:{TIER_COLOR};color:{CONSENSUS_TEXT_COLOR};">
+        <div class="ch-label">Consensus Risk Tier</div>
+        <div class="ch-tier" id="consensus-display">{CONSENSUS_TIER}</div>
+        <div class="ch-exposure">
+          <div class="ch-exp-label">Expected Exposure</div>
+          <span id="consensus-exposure">{F1_EXPOSURE}</span>
+        </div>
+        <div class="ch-agreement">{CONSENSUS_AGREEMENT_TEXT}</div>
+      </div>
+
+      <!-- Evidence Table — one row per formula -->
+      <table class="evidence-table">
+        <thead>
+          <tr>
+            <th>Formula</th>
+            <th style="text-align:center;">Score</th>
+            <th style="text-align:center;">Tier</th>
+            <th>Key Insight</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="fc-f1">
+            <td>
+              <div class="et-name">Expected Value</div>
+              <div class="et-audience">For budgeting &amp; reserves</div>
+            </td>
+            <td class="et-score" data-original="{F1_SCORE}" style="color:{F1_TIER_COLOR};">{F1_SCORE}</td>
+            <td style="text-align:center;"><span class="et-tier-pill tier-pill-{F1_TIER_LOWER}" data-original="{F1_TIER}">{F1_TIER}</span></td>
+            <td class="et-insight">{F1_INSIGHT_HTML}</td>
+          </tr>
+          <tr id="fc-f2">
+            <td>
+              <div class="et-name">Structural Exposure</div>
+              <div class="et-audience">For legal &amp; compliance teams</div>
+            </td>
+            <td class="et-score" data-original="{F2_SCORE}" style="color:{F2_TIER_COLOR};">{F2_SCORE}</td>
+            <td style="text-align:center;"><span class="et-tier-pill tier-pill-{F2_TIER_LOWER}" data-original="{F2_TIER}">{F2_TIER}</span></td>
+            <td class="et-insight">{F2_INSIGHT_HTML}</td>
+          </tr>
+          <tr id="fc-f3">
+            <td>
+              <div class="et-name">Severity &times; Likelihood</div>
+              <div class="et-audience">For executives &amp; cross-functional</div>
+            </td>
+            <td class="et-score" data-original="{F3_SCORE}" style="color:{F3_TIER_COLOR};">{F3_SCORE}</td>
+            <td style="text-align:center;"><span class="et-tier-pill tier-pill-{F3_TIER_LOWER}" data-original="{F3_TIER}">{F3_TIER}</span></td>
+            <td class="et-insight">{F3_INSIGHT_HTML}</td>
+          </tr>
+          <tr class="calc-expand-row no-print">
+            <td colspan="4">
+              <button class="calc-expand-btn" onclick="toggleAllCalcs(this)">Show all calculations</button>
+              <div class="calc-panel" id="calc-f1"><strong>Formula 1: Expected Value</strong>
+{F1_CALCULATION_STEPS}</div>
+              <div class="calc-panel" id="calc-f2"><strong>Formula 2: Structural Exposure</strong>
+{F2_CALCULATION_STEPS}</div>
+              <div class="calc-panel" id="calc-f3"><strong>Formula 3: Severity x Likelihood</strong>
+{F3_CALCULATION_STEPS}</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- LEVEL 2: BREAKDOWNS -->
+    <div class="card animate-in" id="breakdowns">
+      <div class="card-header">
+        <h2>Score Breakdowns</h2>
+        <button class="expand-toggle no-print" onclick="toggleAllAccordions('breakdowns')">Expand All</button>
+      </div>
+
+      <div class="accordion" id="dim-v" data-open="false">
+        <button class="accordion-trigger" onclick="toggleAccordion('dim-v')">
+          <span class="chevron">&#9656;</span>V: Vulnerability Severity<span class="badge {V_SCORE_CLASS}">{V_SCORE}/10</span>
+        </button>
+        <div class="accordion-panel"><div class="accordion-content">
+          {V_JUSTIFICATION_HTML}
+          <h4>Key Evidence</h4>
+          <ul>{V_EVIDENCE_HTML}</ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" id="dim-d" data-open="false">
+        <button class="accordion-trigger" onclick="toggleAccordion('dim-d')">
+          <span class="chevron">&#9656;</span>D: Detection Probability<span class="badge {D_SCORE_CLASS}">{D_SCORE}/10</span>
+        </button>
+        <div class="accordion-panel"><div class="accordion-content">
+          {D_JUSTIFICATION_HTML}
+          <h4>Key Evidence</h4>
+          <ul>{D_EVIDENCE_HTML}</ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" id="dim-e" data-open="false">
+        <button class="accordion-trigger" onclick="toggleAccordion('dim-e')">
+          <span class="chevron">&#9656;</span>E: Enforcement Probability<span class="badge {E_SCORE_CLASS}">{E_SCORE}/10</span>
+        </button>
+        <div class="accordion-panel"><div class="accordion-content">
+          {E_JUSTIFICATION_HTML}
+          <h4>Key Evidence</h4>
+          <ul>{E_EVIDENCE_HTML}</ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" id="dim-a" data-open="false">
+        <button class="accordion-trigger" onclick="toggleAccordion('dim-a')">
+          <span class="chevron">&#9656;</span>A: Adverse Outcome Probability<span class="badge {A_SCORE_CLASS}">{A_SCORE}/10</span>
+        </button>
+        <div class="accordion-panel"><div class="accordion-content">
+          {A_JUSTIFICATION_HTML}
+          <h4>Key Evidence</h4>
+          <ul>{A_EVIDENCE_HTML}</ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" id="dim-dmag" data-open="false">
+        <button class="accordion-trigger" onclick="toggleAccordion('dim-dmag')">
+          <span class="chevron">&#9656;</span>Damage Magnitude<span class="badge">{D_MAG_LOW} &ndash; {D_MAG_HIGH}</span>
+        </button>
+        <div class="accordion-panel"><div class="accordion-content">
+          {D_MAG_JUSTIFICATION_HTML}
+          <h4>Damage Components</h4>
+          <table class="comp-table">
+            <thead><tr><th>Component</th><th>Estimate</th><th>Source</th></tr></thead>
+            <tbody>{D_MAG_COMPONENTS_HTML}</tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <!-- Enforcer Cascade (6th accordion) -->
+      <div class="accordion" id="dim-cascade" data-open="false">
+        <button class="accordion-trigger" onclick="toggleAccordion('dim-cascade')">
+          <span class="chevron">&#9656;</span>Enforcer Cascade<span class="badge" style="background:var(--c-high-bg);color:var(--c-high-deep);">{CASCADE_COUNT} enforcers</span>
+        </button>
+        <div class="accordion-panel"><div class="accordion-content">
+          <p>Enforcement rarely happens in isolation. The primary enforcer's action triggers cascading responses from secondary enforcers, increasing total exposure beyond the primary channel alone.</p>
+          <div id="enforcer-cascade" class="cascade-wrap"></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- LEVEL 2: MITIGATIONS -->
+    <div class="card animate-in">
+      <div class="card-header">
+        <h2>Mitigation Explorer</h2>
+        <button class="mit-reset no-print" onclick="resetMitigations()">Reset All</button>
+      </div>
+      <div class="mit-summary" id="mit-summary">
+        <span><span class="mit-active-count" id="mit-active-count">0</span> of {MIT_COUNT} mitigations active</span>
+        <span class="mit-net-change" id="mit-net-change"></span>
+        <div class="exposure-delta" id="exposure-delta">
+          <div class="ed-labels">
+            <span>Baseline exposure</span>
+            <span>With mitigations</span>
+          </div>
+          <div class="ed-bar-wrap">
+            <div class="ed-bar-base"></div>
+            <div class="ed-bar-now" id="ed-bar-now"></div>
+          </div>
+          <div class="ed-values">
+            <span class="ed-val-base" id="ed-val-base">$0</span>
+            <span class="ed-val-now" id="ed-val-now">$0</span>
+          </div>
+        </div>
+      </div>
+      <div id="mitigations-container">{MITIGATIONS_HTML}</div>
+    </div>
+
+    <!-- KEY FINDINGS (collapsible) -->
+    <div class="card animate-in">
+      <div class="card-header">
+        <h2>Key Findings</h2>
+        <button class="expand-toggle no-print" onclick="toggleAccordion('findings-panel')">Expand</button>
+      </div>
+      <div class="accordion" id="findings-panel" data-open="false" style="border:none;margin:0;">
+        <button class="accordion-trigger" onclick="toggleAccordion('findings-panel')" style="padding-left:0;">
+          <span class="chevron">&#9656;</span>
+          {FINDINGS_COUNT} key findings from 6 research agents
+          <span class="badge">{FINDINGS_COUNT} findings</span>
+        </button>
+        <div class="accordion-panel"><div class="accordion-content" style="padding-left:0;padding-right:0;">
+          <ul class="findings-list">{KEY_FINDINGS_HTML}</ul>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- DATA GAPS (collapsible, robust) -->
+    <div class="card animate-in">
+      <div class="card-header">
+        <h2>Data Gaps &amp; Limitations</h2>
+        <button class="expand-toggle no-print" onclick="toggleAccordion('gaps-panel')">Expand</button>
+      </div>
+      <div class="accordion" id="gaps-panel" data-open="false" style="border:none;margin:0;">
+        <button class="accordion-trigger" onclick="toggleAccordion('gaps-panel')" style="padding-left:0;">
+          <span class="chevron">&#9656;</span>
+          {GAPS_COUNT} data gaps identified &mdash; {GAPS_IMPACT_SUMMARY}
+          <span class="badge">{GAPS_COUNT} gaps</span>
+        </button>
+        <div class="accordion-panel"><div class="accordion-content" style="padding-left:0;padding-right:0;">
+          <div class="gap-summary-bar">
+            <span class="gap-count">{GAPS_COUNT}</span>
+            <span>gaps identified across research</span>
+            <div class="gap-dots">{GAPS_DOTS_HTML}</div>
+            <span style="font-size:11px;">{GAPS_IMPACT_COUNTS}</span>
+          </div>
+          {DATA_GAPS_HTML}
+        </div></div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      QA Confidence: <span class="qa-badge {QA_CLASS}">{QA_CONFIDENCE}</span>
+      &middot; Research date: {RESEARCH_DATE}
+      &middot; Generated by Legal Risk Pricer v2
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       Data (server-injected)
+       ============================================================ */
+    const ORIGINAL = { V: {V_SCORE_RAW}, D: {D_SCORE_RAW}, E: {E_SCORE_RAW}, A: {A_SCORE_RAW}, D_mag_low: {D_MAG_LOW_RAW}, D_mag_high: {D_MAG_HIGH_RAW} };
+    const MITIGATIONS = {MITIGATIONS_JSON};
+    const SCENARIO_NAME = (document.querySelector('.hero h1')?.textContent || document.title || '').trim();
+    const activeMits = new Set();
+    let previewMit = null;
+
+    /* ============================================================
+       Theme (dark mode)
+       ============================================================ */
+    const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+    const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const iconEl = document.getElementById('theme-icon');
+      if (iconEl) iconEl.outerHTML = (theme === 'dark' ? SUN_SVG : MOON_SVG).replace('<svg ', '<svg id="theme-icon" ');
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('lrp-theme', next); } catch(e) {}
+      applyTheme(next);
+    }
+    function initTheme() {
+      let theme = null;
+      try { theme = localStorage.getItem('lrp-theme'); } catch(e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      applyTheme(theme);
+    }
+
+    /* ============================================================
+       Accordion / calc helpers
+       ============================================================ */
+    function toggleAccordion(id) { const el = document.getElementById(id); if (!el) return; el.setAttribute('data-open', el.getAttribute('data-open') === 'true' ? 'false' : 'true'); }
+    function openAccordion(id) { const el = document.getElementById(id); if (!el) return; el.setAttribute('data-open', 'true'); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    function toggleAllAccordions(containerId) {
+      const c = document.getElementById(containerId); if (!c) return;
+      const a = c.querySelectorAll('.accordion');
+      const allOpen = Array.from(a).every(x => x.getAttribute('data-open') === 'true');
+      a.forEach(x => x.setAttribute('data-open', allOpen ? 'false' : 'true'));
+      const btn = c.querySelector('.expand-toggle');
+      if (btn) btn.textContent = allOpen ? 'Expand All' : 'Collapse All';
+    }
+    function toggleCalc(btn) { const s = btn.nextElementSibling; s.classList.toggle('open'); btn.textContent = s.classList.contains('open') ? 'Hide calculation' : 'Show calculation'; }
+    function toggleAllCalcs(btn) {
+      const panels = document.querySelectorAll('.calc-panel');
+      const anyOpen = Array.from(panels).some(p => p.classList.contains('open'));
+      panels.forEach(p => anyOpen ? p.classList.remove('open') : p.classList.add('open'));
+      btn.textContent = anyOpen ? 'Show all calculations' : 'Hide all calculations';
+    }
+    function animateBars() {
+      document.querySelectorAll('.dim-bar-fill[data-target]').forEach(b => {
+        setTimeout(() => { b.style.width = b.dataset.target + '%'; }, 200);
+      });
+    }
+    function animateCounters() {
+      document.querySelectorAll('[data-countup]').forEach(el => {
+        const target = parseInt(el.dataset.countup); const dur = 600;
+        const start = performance.now();
+        function tick(now) {
+          const p = Math.min((now - start) / dur, 1);
+          const e = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * e);
+          if (p < 1) requestAnimationFrame(tick); else el.textContent = target;
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    /* ============================================================
+       Scoring math — SHARED so hover-preview and commit agree
+       ============================================================ */
+    function computeFromDeltas(dV, dD, dE, dA, dLow, dHigh) {
+      const V = Math.max(1, Math.min(10, ORIGINAL.V + dV));
+      const D = Math.max(1, Math.min(10, ORIGINAL.D + dD));
+      const E = Math.max(1, Math.min(10, ORIGINAL.E + dE));
+      const A = Math.max(1, Math.min(10, ORIGINAL.A + dA));
+      const magLow = Math.max(0, ORIGINAL.D_mag_low + dLow);
+      const magHigh = Math.max(0, ORIGINAL.D_mag_high + dHigh);
+      const f1 = Math.round((V * D * E * A) / 100);
+      const mid = (magLow + magHigh) / 2;
+      let dNorm;
+      if (mid < 500000) dNorm = 1.5;
+      else if (mid < 2000000) dNorm = 3.5;
+      else if (mid < 10000000) dNorm = 5.5;
+      else if (mid < 50000000) dNorm = 7.5;
+      else dNorm = 9.5;
+      let f2r = ((V * 0.30) + (D * 0.15) + (E * 0.20) + (A * 0.15) + (dNorm * 0.20)) * 10;
+      if (V >= 9 && f2r < 65) f2r = 65;
+      else if (V >= 8 && f2r < 50) f2r = 50;
+      const f2 = Math.round(f2r);
+      const sev = (V * 0.5) + (dNorm * 0.5);
+      const lik = (D * 0.35) + (E * 0.40) + (A * 0.25);
+      const f3 = Math.round((sev * lik / 100) * 100);
+      const exposure = {
+        low: (D/10) * (E/10) * (A/10) * magLow,
+        high: (D/10) * (E/10) * (A/10) * magHigh
+      };
+      return { V, D, E, A, magLow, magHigh, f1, f2, f3, exposure };
+    }
+    function sumDeltas(ids) {
+      let dV=0,dD=0,dE=0,dA=0,dLow=0,dHigh=0;
+      ids.forEach(id => {
+        const m = MITIGATIONS.find(x => x.id === id);
+        if (!m) return;
+        dV += m.dV||0; dD += m.dD||0; dE += m.dE||0; dA += m.dA||0;
+        dLow += m.dLow||0; dHigh += m.dHigh||0;
+      });
+      return { dV, dD, dE, dA, dLow, dHigh };
+    }
+    function tierOf(s) { if (s <= 25) return 'LOW'; if (s <= 50) return 'MEDIUM'; if (s <= 75) return 'HIGH'; return 'CRITICAL'; }
+    function tierColor(t) { return { LOW:'#22c55e', MEDIUM:'#eab308', HIGH:'#f97316', CRITICAL:'#ef4444' }[t]; }
+    function tierPillKey(t) { return t.toLowerCase().replace('medium','med').replace('critical','crit'); }
+
+    /* ============================================================
+       Rendering
+       ============================================================ */
+    function barClass(s) { if (s <= 3) return 'bar-low'; if (s <= 6) return 'bar-med'; if (s <= 8) return 'bar-high'; return 'bar-crit'; }
+    function scoreClass(s) { if (s <= 3) return 'score-low'; if (s <= 6) return 'score-med'; if (s <= 8) return 'score-high'; return 'score-crit'; }
+    function formatDollars(n) {
+      if (n >= 1000000000) return '$' + (n/1000000000).toFixed(1) + 'B';
+      if (n >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
+      if (n >= 1000) return '$' + (n/1000).toFixed(0) + 'K';
+      return '$' + Math.round(n).toFixed(0);
+    }
+
+    function updateFormulaCard(fid, score, tierLabel, color) {
+      const row = document.getElementById('fc-' + fid); if (!row) return;
+      const scoreEl = row.querySelector('.et-score');
+      if (scoreEl) { scoreEl.textContent = score; scoreEl.style.color = color; }
+      const pill = row.querySelector('.et-tier-pill');
+      if (pill) { pill.textContent = tierLabel; pill.className = 'et-tier-pill tier-pill-' + tierPillKey(tierLabel); }
+    }
+
+    function updateConsensusHero(tier) {
+      const hero = document.querySelector('.consensus-hero'); if (!hero) return;
+      hero.style.background = tierColor(tier);
+      hero.style.color = tier === 'MEDIUM' ? '#1f2937' : 'white';
+    }
+
+    function updateDimRow(dim, baseline, current) {
+      const row = document.querySelector('.dim-row[data-dim="' + dim + '"]');
+      if (!row) return;
+      const fill = row.querySelector('.dim-bar-fill');
+      const ghost = row.querySelector('.dim-bar-ghost');
+      const scoreEl = row.querySelector('.dim-score');
+      const deltaEl = row.querySelector('.dim-delta');
+      fill.style.width = (current * 10) + '%';
+      fill.className = 'dim-bar-fill ' + barClass(current);
+      scoreEl.textContent = current;
+      scoreEl.className = 'dim-score ' + scoreClass(current);
+      if (ghost) ghost.style.width = (baseline * 10) + '%';
+      const delta = current - baseline;
+      if (delta === 0) {
+        row.classList.remove('changed');
+        if (deltaEl) deltaEl.textContent = '';
+      } else {
+        row.classList.add('changed');
+        if (deltaEl) {
+          deltaEl.textContent = (delta > 0 ? '+' : '') + delta;
+          deltaEl.className = 'dim-delta ' + (delta < 0 ? 'better' : 'worse');
+        }
+      }
+    }
+
+    function renderComputed(res, baselineRes, mode) {
+      /* mode: "commit" applies permanently. "preview" applies visually; no URL/storage change. */
+      updateFormulaCard('f1', res.f1, tierOf(res.f1), tierColor(tierOf(res.f1)));
+      updateFormulaCard('f2', res.f2, tierOf(res.f2), tierColor(tierOf(res.f2)));
+      updateFormulaCard('f3', res.f3, tierOf(res.f3), tierColor(tierOf(res.f3)));
+      updateDimRow('V', ORIGINAL.V, res.V);
+      updateDimRow('D', ORIGINAL.D, res.D);
+      updateDimRow('E', ORIGINAL.E, res.E);
+      updateDimRow('A', ORIGINAL.A, res.A);
+      document.getElementById('dmag-display').innerHTML = formatDollars(res.magLow) + ' &ndash; ' + formatDollars(res.magHigh);
+
+      // consensus tier via middle value
+      const ts = [tierOf(res.f1), tierOf(res.f2), tierOf(res.f3)];
+      const order = ['LOW','MEDIUM','HIGH','CRITICAL'];
+      ts.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+      const consensus = ts[1];
+      const consEl = document.getElementById('consensus-display');
+      if (consEl) consEl.textContent = consensus;
+      updateConsensusHero(consensus);
+
+      const agree = document.querySelector('.ch-agreement');
+      if (agree) {
+        const t1 = tierOf(res.f1), t2 = tierOf(res.f2), t3 = tierOf(res.f3);
+        agree.textContent = (t1 === t2 && t2 === t3)
+          ? 'All 3 formulas agree: ' + t1
+          : 'F1=' + t1 + ', F2=' + t2 + ', F3=' + t3 + ' \u2014 consensus: ' + consensus;
+      }
+
+      const expEl = document.getElementById('consensus-exposure');
+      if (expEl) expEl.innerHTML = formatDollars(res.exposure.low) + ' &ndash; ' + formatDollars(res.exposure.high);
+
+      // Sticky topbar
+      const tbChip = document.getElementById('tb-chip');
+      const tbExp = document.getElementById('tb-exposure');
+      if (tbChip) { tbChip.textContent = consensus; }
+      if (document.getElementById('topbar')) { document.getElementById('topbar').style.setProperty('--tier-color', tierColor(consensus)); }
+      if (tbExp) { tbExp.textContent = formatDollars(res.exposure.low) + '\u2013' + formatDollars(res.exposure.high); }
+
+      // Exposure delta bar
+      if (baselineRes) {
+        const ed = document.getElementById('exposure-delta');
+        const baseMid = (baselineRes.exposure.low + baselineRes.exposure.high) / 2;
+        const nowMid = (res.exposure.low + res.exposure.high) / 2;
+        const baseEl = document.getElementById('ed-val-base');
+        const nowEl = document.getElementById('ed-val-now');
+        const bar = document.getElementById('ed-bar-now');
+        if (baseEl) baseEl.textContent = formatDollars(baselineRes.exposure.low) + '–' + formatDollars(baselineRes.exposure.high);
+        if (nowEl)  nowEl.textContent  = formatDollars(res.exposure.low)      + '–' + formatDollars(res.exposure.high);
+        if (bar) {
+          const pct = baseMid > 0 ? Math.max(0, Math.min(100, (nowMid / baseMid) * 100)) : 0;
+          bar.style.width = pct + '%';
+          const reduced = nowMid < baseMid;
+          bar.style.background = reduced
+            ? 'linear-gradient(90deg, var(--c-low), #16a34a)'
+            : 'linear-gradient(90deg, var(--c-crit), #dc2626)';
+          if (nowEl) nowEl.style.color = reduced ? 'var(--c-low-deep)' : 'var(--c-crit-deep)';
+        }
+        const anyActive = activeMits.size > 0 || mode === 'preview';
+        if (ed) ed.classList.toggle('visible', anyActive);
+      }
+    }
+
+    function baselineResult() {
+      return computeFromDeltas(0, 0, 0, 0, 0, 0);
+    }
+
+    function recalculate() {
+      const d = sumDeltas(Array.from(activeMits));
+      const res = computeFromDeltas(d.dV, d.dD, d.dE, d.dA, d.dLow, d.dHigh);
+      renderComputed(res, baselineResult(), 'commit');
+      updateMitSummary();
+    }
+
+    function preview(id) {
+      if (activeMits.has(id)) return; // no preview for already-active
+      previewMit = id;
+      const ids = new Set(activeMits);
+      ids.add(id);
+      const d = sumDeltas(Array.from(ids));
+      const res = computeFromDeltas(d.dV, d.dD, d.dE, d.dA, d.dLow, d.dHigh);
+      renderComputed(res, baselineResult(), 'preview');
+      const card = document.querySelector('[data-mit-id="' + id + '"]');
+      if (card) card.classList.add('preview');
+    }
+    function endPreview(id) {
+      if (previewMit !== id) return;
+      previewMit = null;
+      const card = document.querySelector('[data-mit-id="' + id + '"]');
+      if (card) card.classList.remove('preview');
+      recalculate();
+    }
+
+    function updateMitSummary() {
+      const count = activeMits.size;
+      document.getElementById('mit-active-count').textContent = count;
+      const netEl = document.getElementById('mit-net-change');
+      if (count === 0) { netEl.textContent = ''; return; }
+      const d = sumDeltas(Array.from(activeMits));
+      const parts = [];
+      if (d.dV) parts.push('V' + (d.dV > 0 ? '+' : '') + d.dV);
+      if (d.dD) parts.push('D' + (d.dD > 0 ? '+' : '') + d.dD);
+      if (d.dE) parts.push('E' + (d.dE > 0 ? '+' : '') + d.dE);
+      if (d.dA) parts.push('A' + (d.dA > 0 ? '+' : '') + d.dA);
+      netEl.textContent = parts.length ? 'Net: ' + parts.join(', ') : '';
+      netEl.style.color = '#22c55e';
+    }
+
+    function toggleMitigation(id) {
+      const c = document.querySelector('[data-mit-id="' + id + '"]');
+      const t = c ? c.querySelector('.mit-toggle') : null;
+      if (activeMits.has(id)) {
+        activeMits.delete(id);
+        if (c) { c.classList.remove('active'); c.classList.remove('preview'); }
+        if (t) t.classList.remove('on');
+      } else {
+        activeMits.add(id);
+        if (c) { c.classList.add('active'); c.classList.remove('preview'); }
+        if (t) t.classList.add('on');
+      }
+      recalculate();
+      syncUrl();
+    }
+
+    function resetMitigations() {
+      activeMits.clear();
+      document.querySelectorAll('.mitigation-card').forEach(c => { c.classList.remove('active'); c.classList.remove('preview'); });
+      document.querySelectorAll('.mit-toggle').forEach(t => t.classList.remove('on'));
+      recalculate();
+      syncUrl();
+    }
+
+    /* ============================================================
+       Deep linking via ?mits=m1,m3
+       ============================================================ */
+    function syncUrl() {
+      if (!window.history || !window.history.replaceState) return;
+      const url = new URL(window.location.href);
+      if (activeMits.size === 0) url.searchParams.delete('mits');
+      else url.searchParams.set('mits', Array.from(activeMits).join(','));
+      try { window.history.replaceState({}, '', url.toString()); } catch (e) {}
+    }
+    function loadMitsFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const raw = params.get('mits');
+        if (!raw) return;
+        const ids = raw.split(',').map(s => s.trim()).filter(Boolean);
+        const valid = new Set(MITIGATIONS.map(m => m.id));
+        ids.forEach(id => {
+          if (!valid.has(id)) return;
+          activeMits.add(id);
+          const c = document.querySelector('[data-mit-id="' + id + '"]');
+          const t = c ? c.querySelector('.mit-toggle') : null;
+          if (c) c.classList.add('active');
+          if (t) t.classList.add('on');
+        });
+      } catch (e) {}
+    }
+
+    /* ============================================================
+       Copy summary
+       ============================================================ */
+    function copySummary() {
+      const res = computeFromDeltas(...Object.values(sumDeltas(Array.from(activeMits))));
+      const ts = [tierOf(res.f1), tierOf(res.f2), tierOf(res.f3)];
+      const order = ['LOW','MEDIUM','HIGH','CRITICAL'];
+      ts.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+      const consensus = ts[1];
+      const expStr = formatDollars(res.exposure.low) + '–' + formatDollars(res.exposure.high);
+      const topMit = (document.getElementById('hero-top-mit')?.textContent || '').trim();
+      const activeList = Array.from(activeMits).map(id => {
+        const m = MITIGATIONS.find(x => x.id === id);
+        return m ? '  • ' + (m.desc || m.id) : null;
+      }).filter(Boolean);
+      const lines = [
+        'LEGAL RISK ASSESSMENT — ' + SCENARIO_NAME,
+        'Consensus tier: ' + consensus,
+        'Expected exposure: ' + expStr,
+        'Scores: F1=' + res.f1 + ' (Expected Value), F2=' + res.f2 + ' (Structural), F3=' + res.f3 + ' (Severity×Likelihood)',
+        'Dimensions: V=' + res.V + ' D=' + res.D + ' E=' + res.E + ' A=' + res.A,
+      ];
+      if (topMit) lines.push('Top mitigation: ' + topMit);
+      if (activeList.length) { lines.push('', 'Applied mitigations:'); lines.push(...activeList); }
+      lines.push('', window.location.href);
+      const text = lines.join('\n');
+
+      const btn = document.getElementById('copy-btn');
+      const flashCopied = () => {
+        if (!btn) return;
+        btn.classList.add('copied');
+        const span = btn.querySelector('span');
+        const prev = span ? span.textContent : '';
+        if (span) span.textContent = 'Copied';
+        setTimeout(() => { btn.classList.remove('copied'); if (span) span.textContent = prev; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(flashCopied).catch(() => fallbackCopy(text, flashCopied));
+      } else {
+        fallbackCopy(text, flashCopied);
+      }
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); if (cb) cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* ============================================================
+       Enforcer cascade
+       ============================================================ */
+    function renderCascade() {
+      const el = document.getElementById('enforcer-cascade'); if (!el) return;
+      const c = {ENFORCER_CASCADE_JSON};
+      let html = '<div class="cascade-node primary"><span style="font-size:16px;">&#9670;</span><span>' + c.primary + '</span><span class="node-prob">' + Math.round(c.primaryProb*100) + '%</span><span class="node-dmg">' + formatDollars(c.primaryDmg) + '</span></div><div class="cascade-children">';
+      c.nodes.forEach(n => {
+        html += '<div class="cascade-node"><span style="font-size:12px;color:var(--text-4);">&#9656;</span><span>' + n.enforcer + '</span><span class="cascade-trigger-text">' + n.trigger + '</span><span class="node-prob">' + Math.round(n.prob*100) + '%</span><span class="node-dmg">' + formatDollars(n.dmg) + '</span></div>';
+      });
+      html += '</div>';
+      el.innerHTML = html;
+    }
+
+    /* ============================================================
+       Entrance animations (IntersectionObserver)
+       ============================================================ */
+    function initEntrance() {
+      const els = document.querySelectorAll('.animate-in');
+      if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('inview')); return; }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) { e.target.classList.add('inview'); io.unobserve(e.target); }
+        });
+      }, { rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
+      els.forEach(el => io.observe(el));
+    }
+
+    /* ============================================================
+       Sticky top bar visibility (show after hero is scrolled past)
+       ============================================================ */
+    function initTopbar() {
+      const bar = document.getElementById('topbar');
+      const hero = document.querySelector('.hero');
+      if (!bar || !hero) return;
+      if (!('IntersectionObserver' in window)) { bar.classList.add('visible'); return; }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => { bar.classList.toggle('visible', !e.isIntersecting); });
+      }, { threshold: 0, rootMargin: '-40px 0px 0px 0px' });
+      io.observe(hero);
+    }
+
+    /* ============================================================
+       Mitigation hover preview (event delegation)
+       ============================================================ */
+    function initMitigationPreview() {
+      const container = document.getElementById('mitigations-container');
+      if (!container) return;
+      container.addEventListener('mouseenter', e => {
+        const card = e.target.closest && e.target.closest('.mitigation-card');
+        if (!card) return;
+        const id = card.getAttribute('data-mit-id');
+        if (id) preview(id);
+      }, true);
+      container.addEventListener('mouseleave', e => {
+        const card = e.target.closest && e.target.closest('.mitigation-card');
+        if (!card) return;
+        const id = card.getAttribute('data-mit-id');
+        if (id) endPreview(id);
+      }, true);
+    }
+
+    function handleHash() { const h = window.location.hash.replace('#', ''); if (h) openAccordion(h); }
+
+    /* ============================================================
+       Init
+       ============================================================ */
+    initTheme();
+    function setHeroWatermark() {
+      const hero = document.querySelector('.hero');
+      const consEl = document.getElementById('consensus-display');
+      if (!hero || !consEl) return;
+      const letter = (consEl.textContent.trim() || 'H').charAt(0).toUpperCase();
+      hero.setAttribute('data-watermark', letter);
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      setHeroWatermark();
+      loadMitsFromUrl();
+      animateBars();
+      animateCounters();
+      renderCascade();
+      handleHash();
+      initEntrance();
+      initTopbar();
+      initMitigationPreview();
+      // Apply baseline render so ghost/delta elements and topbar start correct
+      recalculate();
+    });
+    window.addEventListener('hashchange', handleHash);
+  </script>
+</body>
+</html>

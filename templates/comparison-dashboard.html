@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Risk Comparison — {COMPARISON_TITLE}</title>
+  <style>
+    :root {
+      --c-low: #22c55e; --c-low-bg: #f0fdf4; --c-low-soft: #bbf7d0;
+      --c-med: #eab308; --c-med-bg: #fefce8; --c-med-soft: #fde68a;
+      --c-high: #f97316; --c-high-bg: #fff7ed; --c-high-soft: #fed7aa;
+      --c-crit: #ef4444; --c-crit-bg: #fef2f2; --c-crit-soft: #fecaca;
+      --g50: #f9fafb; --g100: #f3f4f6; --g200: #e5e7eb; --g300: #d1d5db;
+      --g400: #9ca3af; --g500: #6b7280; --g600: #4b5563; --g700: #374151;
+      --g800: #1f2937; --g900: #111827;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'SF Mono', 'Fira Code', Consolas, monospace;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--sans); color: var(--g900); background: var(--g50); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+    /* Header */
+    .header {
+      background: var(--g800);
+      color: white;
+      padding: 28px 32px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+    }
+    .header h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    .header .subtitle { font-size: 14px; opacity: 0.7; }
+
+    /* Card */
+    .card { background: white; border: 1px solid var(--g200); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; box-shadow: var(--shadow-sm); }
+    .card h2 { font-size: 14px; font-weight: 700; color: var(--g600); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--g100); }
+
+    /* Comparison Table */
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .cmp-table thead th {
+      text-align: left;
+      font-weight: 700;
+      color: var(--g500);
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--g200);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .cmp-table thead th:hover { color: var(--g800); }
+    .cmp-table thead th .sort-arrow { font-size: 10px; margin-left: 4px; opacity: 0.4; }
+    .cmp-table thead th.sorted .sort-arrow { opacity: 1; }
+    .cmp-table tbody td { padding: 12px; border-bottom: 1px solid var(--g100); vertical-align: middle; }
+    .cmp-table tbody tr:hover { background: var(--g50); }
+    .cmp-table .scenario-name { font-weight: 700; color: var(--g800); }
+    .cmp-table .tier-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: white;
+    }
+    .tier-low  { background: var(--c-low); }
+    .tier-med  { background: var(--c-med); color: var(--g800); }
+    .tier-high { background: var(--c-high); }
+    .tier-crit { background: var(--c-crit); }
+    .cmp-table .mono { font-family: var(--mono); font-size: 12px; }
+    .cmp-table .exposure { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+    .cmp-table .bottom-line-cell { font-size: 12px; color: var(--g600); max-width: 250px; }
+
+    /* Score bars in table */
+    .mini-bar { display: inline-flex; align-items: center; gap: 6px; }
+    .mini-bar-track { width: 48px; height: 8px; background: var(--g100); border-radius: 4px; overflow: hidden; }
+    .mini-bar-fill { height: 100%; border-radius: 4px; }
+    .mini-bar-val { font-family: var(--mono); font-size: 12px; font-weight: 700; width: 18px; }
+
+    /* Overlaid Radar */
+    .radar-section { text-align: center; }
+    .radar-legend { display: flex; justify-content: center; gap: 20px; margin-top: 12px; flex-wrap: wrap; }
+    .radar-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--g600); }
+    .radar-legend-swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+    /* Recommendation */
+    .recommendation {
+      background: var(--g50);
+      border: 1px solid var(--g200);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-top: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .recommendation strong { color: var(--g800); }
+
+    .footer { text-align: center; padding: 20px; font-size: 12px; color: var(--g400); }
+
+    @media (max-width: 768px) {
+      .cmp-table { display: block; overflow-x: auto; }
+    }
+    @media print {
+      body { background: white; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <h1>{COMPARISON_TITLE}</h1>
+      <div class="subtitle">{SCENARIO_COUNT} scenarios compared &middot; {COMPARISON_DATE}</div>
+    </div>
+
+    <!-- Ranked Comparison Table -->
+    <div class="card">
+      <h2>Risk Ranking</h2>
+      <table class="cmp-table" id="cmp-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">Scenario <span class="sort-arrow">&#9662;</span></th>
+            <th onclick="sortTable(1)">Tier <span class="sort-arrow">&#9662;</span></th>
+            <th onclick="sortTable(2)">V <span class="sort-arrow">&#9662;</span></th>
+            <th onclick="sortTable(3)">D <span class="sort-arrow">&#9662;</span></th>
+            <th onclick="sortTable(4)">E <span class="sort-arrow">&#9662;</span></th>
+            <th onclick="sortTable(5)">A <span class="sort-arrow">&#9662;</span></th>
+            <th onclick="sortTable(6)">F1 <span class="sort-arrow">&#9662;</span></th>
+            <th onclick="sortTable(7)">F2 <span class="sort-arrow">&#9662;</span></th>
+            <th onclick="sortTable(8)">F3 <span class="sort-arrow">&#9662;</span></th>
+            <th onclick="sortTable(9)">Exposure <span class="sort-arrow">&#9662;</span></th>
+            <th>Bottom Line</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TABLE_ROWS_HTML}
+          <!--
+            Each row generated by orchestrator:
+            <tr data-sort="[tier_order, v, d, e, a, f1, f2, f3, exposure_high]">
+              <td class="scenario-name">{name}</td>
+              <td><span class="tier-pill tier-{tier_lower}">{TIER}</span></td>
+              <td><div class="mini-bar"><div class="mini-bar-track"><div class="mini-bar-fill {bar_class}" style="width:{v}0%"></div></div><span class="mini-bar-val">{v}</span></div></td>
+              ... (repeat for D, E, A)
+              <td class="mono">{f1}</td>
+              <td class="mono">{f2}</td>
+              <td class="mono">{f3}</td>
+              <td class="exposure">{exposure_range}</td>
+              <td class="bottom-line-cell">{bottom_line}</td>
+            </tr>
+          -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Overlaid Radar Chart -->
+    <div class="card radar-section">
+      <h2>Dimension Profiles (Overlaid)</h2>
+      <div id="comparison-radar">
+        <!-- JS renders overlaid SVG radar with one polygon per scenario -->
+      </div>
+      <div class="radar-legend" id="radar-legend">
+        <!-- JS populates: colored swatches + scenario names -->
+      </div>
+    </div>
+
+    <!-- Recommendation -->
+    <div class="card">
+      <h2>Recommendation</h2>
+      <div class="recommendation">
+        {RECOMMENDATION_HTML}
+      </div>
+    </div>
+
+    <div class="footer">
+      Generated by Legal Risk Pricer v2 &middot; {COMPARISON_DATE}
+    </div>
+  </div>
+
+  <script>
+    /* === Sortable Table === */
+    let sortCol = -1;
+    let sortDir = 1; // 1=asc, -1=desc
+
+    function sortTable(col) {
+      const table = document.getElementById('cmp-table');
+      const tbody = table.querySelector('tbody');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+
+      // Toggle direction if same column
+      if (sortCol === col) { sortDir *= -1; }
+      else { sortCol = col; sortDir = -1; } // default desc (highest risk first)
+
+      rows.sort((a, b) => {
+        const aData = JSON.parse(a.dataset.sort);
+        const bData = JSON.parse(b.dataset.sort);
+        const aVal = aData[col];
+        const bVal = bData[col];
+        if (typeof aVal === 'string') return sortDir * aVal.localeCompare(bVal);
+        return sortDir * (aVal - bVal);
+      });
+
+      rows.forEach(r => tbody.appendChild(r));
+
+      // Update sort arrows
+      table.querySelectorAll('th').forEach((th, i) => {
+        th.classList.toggle('sorted', i === col);
+      });
+    }
+
+    /* === Overlaid Radar Chart === */
+    const SCENARIOS = {SCENARIOS_JSON};
+    /*
+      Populated by orchestrator:
+      [
+        { "name": "Scenario A", "color": "#f97316", "V": 7, "D": 6, "E": 8, "A": 5, "Dn": 7 },
+        { "name": "Scenario B", "color": "#3b82f6", "V": 4, "D": 3, "E": 5, "A": 4, "Dn": 4 },
+        ...
+      ]
+      Colors cycle through: #f97316, #3b82f6, #8b5cf6, #ec4899, #14b8a6
+    */
+
+    function renderComparisonRadar() {
+      const el = document.getElementById('comparison-radar');
+      const legend = document.getElementById('radar-legend');
+      if (!el || !SCENARIOS || SCENARIOS.length === 0) return;
+
+      const cx = 150, cy = 145, maxR = 110;
+      const dims = ['V', 'D', 'E', 'A', 'Dn'];
+      const dimLabels = ['V', 'D', 'E', 'A', 'D\u2099'];
+      const n = dims.length;
+      const angleStep = (2 * Math.PI) / n;
+      const startAngle = -Math.PI / 2;
+
+      function ringPoints(radius) {
+        return dims.map((_, i) => {
+          const angle = startAngle + i * angleStep;
+          return `${cx + radius * Math.cos(angle)},${cy + radius * Math.sin(angle)}`;
+        }).join(' ');
+      }
+
+      let svg = `<svg width="300" height="300" viewBox="0 0 300 300">`;
+      // Rings
+      svg += `<polygon points="${ringPoints(maxR)}" fill="none" stroke="#e5e7eb" stroke-width="1"/>`;
+      svg += `<polygon points="${ringPoints(maxR * 0.66)}" fill="none" stroke="#f3f4f6" stroke-width="1"/>`;
+      svg += `<polygon points="${ringPoints(maxR * 0.33)}" fill="none" stroke="#f3f4f6" stroke-width="1"/>`;
+
+      // Axes + labels
+      dims.forEach((_, i) => {
+        const angle = startAngle + i * angleStep;
+        const x2 = cx + maxR * Math.cos(angle);
+        const y2 = cy + maxR * Math.sin(angle);
+        svg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#e5e7eb" stroke-width="1"/>`;
+        const lx = cx + (maxR + 18) * Math.cos(angle);
+        const ly = cy + (maxR + 18) * Math.sin(angle);
+        svg += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" fill="#6b7280" font-size="12" font-weight="700" font-family="-apple-system,sans-serif">${dimLabels[i]}</text>`;
+      });
+
+      // Data polygons (one per scenario)
+      SCENARIOS.forEach(s => {
+        const points = dims.map((d, i) => {
+          const val = s[d] || 0;
+          const r = (val / 10) * maxR;
+          const angle = startAngle + i * angleStep;
+          return `${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`;
+        }).join(' ');
+        svg += `<polygon points="${points}" fill="${s.color}22" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`;
+      });
+
+      svg += `</svg>`;
+      el.innerHTML = svg;
+
+      // Legend
+      legend.innerHTML = SCENARIOS.map(s =>
+        `<div class="radar-legend-item"><div class="radar-legend-swatch" style="background:${s.color}"></div>${s.name}</div>`
+      ).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderComparisonRadar();
+      // Default sort: by tier (col 1) descending
+      sortTable(1);
+    });
+  </script>
+</body>
+</html>

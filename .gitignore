@@ -1,0 +1,17 @@
+# Generated risk assessments and the rolling risk register
+# These contain client/company-specific data and must never be committed.
+outputs/*
+!outputs/.gitkeep
+
+# Local-only intake overrides
+intake/*.local.md
+
+# Working notes
+plan.md
+*.wip.md
+
+# OS / editor cruft
+.DS_Store
+.idea/
+.vscode/
+*.swp
