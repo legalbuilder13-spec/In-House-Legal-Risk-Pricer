@@ -1,0 +1,223 @@
+{
+  "type": "options",
+  "revision": 1,
+  "fictional": true,
+  "asOf": "2026-12-20",
+  "currency": "USD",
+  "months": 12,
+  "jurisdiction": "Fictional US market",
+  "mode": "research",
+  "scope": {
+    "description": "Fictional case packet only. No external requests.",
+    "briefConfirmed": true,
+    "confirmed": true,
+    "external": false
+  },
+  "id": "privacy-001",
+  "topic": "privacy",
+  "question": "Should we retain call recordings?",
+  "owner": "Product director",
+  "baseline": "launch",
+  "facts": {
+    "population": "20,000 callers in the fictional market.",
+    "position": "The team says searchable summaries satisfy the product goal.",
+    "safeguards": "Vendor processing is isolated. A deletion test checks raw copies and backup queues.",
+    "timing": "Launch now or delay six months. Contribution includes the delay.",
+    "reversibility": "Disable collection immediately. Raw backup removal takes a separate job.",
+    "objection": "Deleting raw audio may make disputed transcripts harder to investigate.",
+    "reversal": "Raw audio proves essential to the feature, or deletion fails in a backup queue.",
+    "data": "Raw audio and transcripts are processed by a transcription vendor.",
+    "retention": "Proposal retains audio for 30 days. Redesign removes it after processing.",
+    "notice": "Fictional pilot notice covers both designs. No onward use."
+  },
+  "options": [
+    {
+      "id": "launch",
+      "kind": "launch",
+      "label": "Retain raw audio",
+      "constraint": "eligible",
+      "reason": "The fictional rule permits this design with the stipulated notice.",
+      "requires": [
+        "rule",
+        "notice"
+      ],
+      "contribution": {
+        "cents": 420000000,
+        "source": "launch-estimate"
+      },
+      "cost": {
+        "cents": 0,
+        "source": "launch-estimate"
+      },
+      "expected": {
+        "cents": 85000000,
+        "source": "launch-estimate"
+      },
+      "severe": {
+        "cents": 1800000000,
+        "source": "launch-estimate"
+      },
+      "controls": []
+    },
+    {
+      "id": "modify",
+      "kind": "redesign",
+      "label": "Delete after processing",
+      "constraint": "eligible",
+      "reason": "The deletion test covers active storage and backups.",
+      "requires": [
+        "rule",
+        "deletion"
+      ],
+      "contribution": {
+        "cents": 380000000,
+        "source": "modify-estimate"
+      },
+      "cost": {
+        "cents": 12000000,
+        "source": "modify-estimate"
+      },
+      "expected": {
+        "cents": 18000000,
+        "source": "modify-estimate"
+      },
+      "severe": {
+        "cents": 300000000,
+        "source": "modify-estimate"
+      },
+      "controls": []
+    },
+    {
+      "id": "delay",
+      "kind": "delay",
+      "label": "Delay six months",
+      "constraint": "eligible",
+      "reason": "No audio is collected before the deferred start.",
+      "requires": [
+        "rule",
+        "notice"
+      ],
+      "contribution": {
+        "cents": 210000000,
+        "source": "delay-estimate"
+      },
+      "cost": {
+        "cents": 8000000,
+        "source": "delay-estimate"
+      },
+      "expected": {
+        "cents": 6000000,
+        "source": "delay-estimate"
+      },
+      "severe": {
+        "cents": 100000000,
+        "source": "delay-estimate"
+      },
+      "controls": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "rule",
+      "kind": "authority",
+      "matter": null,
+      "locator": "Fictional audio rule §2",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "The exercise permits either design subject to its conditions.",
+      "quote": "Within the exercise, a disclosed pilot may retain raw audio for up to 30 days or delete it immediately.",
+      "document": "Synthetic case file. Within the exercise, a disclosed pilot may retain raw audio for up to 30 days or delete it immediately.",
+      "limits": "Illustrative only. No real legal authority or measured forecast.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "notice",
+      "kind": "internal",
+      "matter": null,
+      "locator": "Pilot record · scope",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Notice and scope of the pilot.",
+      "quote": "20,000 callers receive the pilot notice covering raw audio, transcripts and the vendor. Delay shifts the pilot by six months.",
+      "document": "Synthetic case file. 20,000 callers receive the pilot notice covering raw audio, transcripts and the vendor. Delay shifts the pilot by six months.",
+      "limits": "Illustrative only. No real legal authority or measured forecast.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "deletion",
+      "kind": "internal",
+      "matter": null,
+      "locator": "Test log · storage",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Deletion evidence in this exercise.",
+      "quote": "After processing, raw audio was removed from active storage and backup queues.",
+      "document": "Synthetic case file. After processing, raw audio was removed from active storage and backup queues.",
+      "limits": "Illustrative only. No real legal authority or measured forecast.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "launch-estimate",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Finance exercise · Retain raw audio",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "One-year contribution, implementation cost and separate loss scenarios.",
+      "quote": "Retain raw audio · Contribution $4,200,000, implementation $0, expected loss $850,000, severe loss $18,000,000.",
+      "document": "Synthetic case file. Retain raw audio · Contribution $4,200,000, implementation $0, expected loss $850,000, severe loss $18,000,000.",
+      "limits": "Stipulated USD assumptions over 12 months. Timing is in contribution. Severe loss is a distinct stress case.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "modify-estimate",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Finance exercise · Delete after processing",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "One-year contribution, implementation cost and separate loss scenarios.",
+      "quote": "Delete after processing · Contribution $3,800,000, implementation $120,000, expected loss $180,000, severe loss $3,000,000.",
+      "document": "Synthetic case file. Delete after processing · Contribution $3,800,000, implementation $120,000, expected loss $180,000, severe loss $3,000,000.",
+      "limits": "Stipulated USD assumptions over 12 months. Timing is in contribution. Severe loss is a distinct stress case.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "delay-estimate",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Finance exercise · Delay six months",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "One-year contribution, implementation cost and separate loss scenarios.",
+      "quote": "Delay six months · Contribution $2,100,000, implementation $80,000, expected loss $60,000, severe loss $1,000,000.",
+      "document": "Synthetic case file. Delay six months · Contribution $2,100,000, implementation $80,000, expected loss $60,000, severe loss $1,000,000.",
+      "limits": "Stipulated USD assumptions over 12 months. Timing is in contribution. Severe loss is a distinct stress case.",
+      "state": "verified",
+      "checked": true
+    }
+  ]
+}

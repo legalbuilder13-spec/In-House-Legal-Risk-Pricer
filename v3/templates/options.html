@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Decision comparison · Legal Risk Pricer</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153731;--jade:#08604e;--gray:#4c625b;--line:#d4ded8;--mint:#e4f2e8;--warm:#fff1de}
+body{margin:0;background:#f7f6f1;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header,main{width:min(1120px,93%);margin:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid var(--line);padding:20px 0}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700}
+main{display:grid;gap:17px;grid-template-columns:minmax(0,1fr);padding:15px 0 40px}
+h1,h2,h3,p,pre,blockquote{margin:0;overflow-wrap:anywhere}
+h1,.large{font:normal clamp(30px,3.5vw,46px)/1.14 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:19px;letter-spacing:-.02em}
+h3{font-size:16px}
+.eyebrow{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:650}
+.sub,.eyebrow{color:var(--gray)}
+.sub{font-size:13px;margin-top:5px}
+button,select,input{font:inherit;color:inherit;min-width:0;max-width:100%;min-height:42px;border:1px solid #b8c9bf;border-radius:7px;background:white;padding:8px 12px}
+button,summary,select{cursor:pointer}
+button{font-size:13px;font-weight:600}
+button:hover{background:var(--mint)}
+.primary{background:var(--ink);color:white}
+.primary:hover{background:var(--jade)}
+:focus-visible{outline:3px solid #2b89a0;outline-offset:3px}
+section,details{background:white;border-radius:13px;padding:20px;border:1px solid var(--line);min-width:0}
+summary{font-weight:600}
+details[open]>summary{margin-bottom:12px}
+#hero{display:grid;grid-template-columns:1.65fr 1fr;gap:20px;padding:25px;background:var(--ink);color:white;border:none}
+#hero .eyebrow,#hero .large{color:#c0f2cb}
+#hero .large{margin:8px 0;font-size:clamp(26px,3.3vw,39px)}
+#hero .side{border-left:1px solid #567169;padding-left:25px}
+#hero.hold,#error,.warn{background:var(--warm);color:#713c15}
+#hero.hold .eyebrow,#hero.hold .large{color:inherit}
+#hero.hold .side{border-color:#dbba93}
+#options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:12px;margin-top:16px}
+article{padding:16px;border-radius:10px;border:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+article.best{background:var(--mint);border-color:#87b59b}
+.tag{font-size:12px;font-weight:600;display:inline-block;color:var(--jade);margin:4px 0}
+.tag.warn,.warn{color:#713c15}
+.metric{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:9px;padding:7px 0;min-height:32px;font-size:14px;border:none;border-bottom:1px solid #1537311c;border-radius:0;background:none;font-weight:400;text-align:left;overflow-wrap:anywhere}
+.metric b{font-weight:550;text-align:right;font-variant-numeric:tabular-nums}
+button.metric span{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+button.metric:hover{background:#cce7d7}
+.net{font-size:18px;margin:6px 0;border-bottom:0}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-top:14px}
+label{display:grid;gap:5px;font-size:13px;font-weight:600}
+input,select{width:100%;font-size:16px;font-weight:400}
+#editor{background:#eef3ed}
+#editor .top{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+#choose{width:auto;flex:1}
+#status{font-weight:600}
+#context{overflow-wrap:anywhere}
+#evidence article{margin:12px 0;scroll-margin-top:14px}
+blockquote{margin:10px 0;background:#f4f7f3;border-left:3px solid var(--jade);padding:10px}
+pre{font:inherit;white-space:pre-wrap}
+#sources p,#rationale p{margin-top:8px}
+#results{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+ul{padding-left:20px;margin:8px 0;overflow-wrap:anywhere}
+li+li{margin-top:6px}
+#paper,[hidden]{display:none!important}
+@media(max-width:740px){#hero{grid-template-columns:1fr;padding:17px;gap:13px}#hero .side{border:0;border-top:1px solid #567169;padding:12px 0 0}section,details{padding:14px}button{min-height:44px}#editor .top{align-items:stretch;flex-direction:column}.metric{font-size:14px;padding-block:9px}article{padding:13px}}
+@media print{header,main{display:none}#paper{display:block!important;font:10pt/1.35 sans-serif}body{background:white;color:black}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg aria-hidden="true" height="27" width="30" viewBox="0 0 30 27"><path d="M1 25V12h7v13zm10 0V6h7v19zm10 0V1h7v24z" fill="#0a6a56"/></svg> Legal Risk Pricer <span class="eyebrow">v3 / B</span></div>
+  <span id="context" class="eyebrow"></span>
+</header>
+<main>
+  <div><h1 id="question"></h1><p class="sub" id="meta"></p></div>
+  <div class="row">
+    <span id="status"></span>
+    <div class="row" id="actions">
+      <button id="save">Save analysis</button><button id="business">Save business draft</button><button class="primary" id="print">Print legal brief</button>
+    </div>
+  </div>
+  <section id="error" role="alert" hidden></section>
+  <div id="results">
+    <section id="hero" aria-live="polite"></section>
+    <section><div class="row"><h2>Compare alternatives</h2><span class="sub">Select an underlined figure to inspect its source.</span></div><div id="options"></div></section>
+  </div>
+  <section id="editor">
+    <div class="top"><h2>Test assumptions</h2><select id="choose" aria-label="Alternative to edit"></select><button id="reset">Reset all</button></div>
+    <div class="terms" id="terms"></div>
+    <label style="margin-top:12px">Test a restriction
+      <select id="constraint">
+        <option value="">Keep original status</option>
+        <option value="review">Hold for missing evidence</option>
+        <option value="policy">Require a policy exception</option>
+        <option value="prohibited">Exclude this option</option>
+      </select>
+    </label>
+    <p class="sub" id="original"></p>
+    <p class="sub">Enter USD or clear a field for unknown. Changes affect this page only. Save analysis to keep a draft.</p>
+    <details style="margin-top:12px;padding:10px 12px">
+      <summary>Restore a saved analysis</summary>
+      <label>Choose a JSON file for this packet<input id="restore" type="file" accept=".json"></label>
+    </details>
+    <p id="restoreStatus" role="status"></p>
+  </section>
+  <div id="support" style="display:grid;gap:14px;grid-template-columns:minmax(0,1fr)">
+    <section id="rationale"></section>
+    <details id="evidence"><summary id="sourceTitle">Evidence</summary><div id="sources"></div></details>
+    <details><summary>Calculation and assumptions</summary><div id="calculation"></div></details>
+    <details><summary>Business reply · draft</summary><pre id="draft"></pre></details>
+  </div>
+  <p class="sub">Separate alternatives · Supplied evidence · No current-law certification or approval recorded</p>
+</main>
+<pre id="paper"></pre>
+<script id="packet" type="application/json">INPUT_JSON</script>
+<script type="module">
+SHARED_ENGINE
+REPORT_UI
+</script>
+</body>
+</html>

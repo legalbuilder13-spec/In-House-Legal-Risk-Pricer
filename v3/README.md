@@ -1,10 +1,49 @@
-# Legal Risk Pricer v3 · Release A
+# Legal Risk Pricer v3 · Releases A and B
+
+Choose a seller cap comparison, a privacy launch or a marketplace scheduling decision. All examples are fictional. The offline report takes no external actions and never grants legal approval. Use a modern Node.js runtime in the v3 directory. No package installation is required.
+
+## Release B · Compare product and compliance options
+
+```sh
+cd v3
+node bin/pricer.mjs intake examples/classification.json
+node bin/pricer.mjs research examples/privacy.json
+node bin/pricer.mjs compare examples/privacy.json
+node bin/pricer.mjs compare examples/classification.json
+node --test tests/*.test.mjs
+```
+
+Each comparison prints a new local folder. Open `decision.html` to inspect the assumptions, select an amount to find the underlying passage, change the figures or impose an exploratory hold. Use **Save analysis** to keep an editable scenario. Restore the JSON in a report generated from the same packet. The original inputs, method and restrictions must match. The report recalculates the result and ignores saved recommendations. Print the legal brief or download the separate business draft. Never share the legal HTML as the business reply.
+
+- [Privacy exercise](examples/privacy.json) compares raw retention, immediate deletion and a delay. Test $270,000 of implementation cost for deletion. The two leading options tie. Clear its expected loss to see the remaining break-even question.
+- [Worker classification exercise](examples/classification.json) compares voluntary selection, automatic assignment and a limited pilot. The supplied packet contains three outcomes, two duplicate reports and two coverage gaps. No annual probability follows from those outcomes.
+- [Shared instructions](SKILL.md), [Codex](.agents/skills/legal-risk-pricer-v3/SKILL.md) and [Claude Code](.claude/skills/legal-risk-pricer-v3/SKILL.md) provide the host workflow. Start in v3 and explicitly reference the relevant entry. Host auto-discovery depends on the installation.
+- [Research procedure](research/WORKFLOW.md) describes retrieval, passage checks and missing sources. The research command produces a plan only. Live access depends on the host and a confirmed scope. The comparison reads recorded evidence with no network calls.
+- [Blind evaluation](evals/review.md) uses a frozen synthetic case in three conditions. `node evals/prepare.mjs` creates local packets only. Do not commit the key or traces.
+
+### Case contract
+
+Use the examples as structural references. Never carry fictional assumptions into real work. Start intake with a topic and partial facts. For comparison use a stable ID, increasing revision, as-of date, common USD 12-month horizon, owner, geographic scope, baseline and at least two mutually exclusive alternatives. Set fictional to false for private work and pass a private output folder outside the checkout. Inputs and downloaded legal files also require private storage.
+
+| Field | Interpretation |
+|---|---|
+| mode and scope | Quick uses supplied facts with no new legal conclusions. Research requires confirmed scope, brief and a checked primary authority for each eligible option. External access is a separate permission. |
+| facts | Record population, position, safeguards, timing, reversibility, objection and reversal. Add data, retention and notice for privacy or choice, compensation and control for classification. Missing material facts hold eligibility. |
+| sources | Use canonical IDs, source type, jurisdiction, dates, locator, pinpoint, procedural context, captured passage, checked status and limitations. Use the same matter ID for multiple accounts. Match dates and jurisdiction to the decision. Evidence checks confirm the recorded excerpt, never legal applicability or authenticity. |
+| options | Use unique IDs and distinct business categories (launch, redesign, delay, pilot, current, automatic or voluntary). Explain each constraint (eligible, review, policy or prohibited) and identify all decisive evidence in requires. Unsupported, stale, conflicting or missing requirements hold an option. |
+| dollars | Each amount is null or a record containing integer cents and source ID. Include the labeled amount in a checked estimate as specified in the research procedure. Separate contribution after timing effects, implementation cost, expected loss before controls and a named severe loss. Never add severe loss to expected loss. |
+| controls | Each selected control has an ID, cost, avoided amount and canonical lossId. Shared savings count once per option. Each implementation cost counts once per control. Conflicting savings fail validation. Only use this for complete overlaps. Model partial overlaps separately before supplying a packet. |
+| results | Contribution less implementation, control spend and residual expected loss. Unknown values block a full ranking. At least two eligible alternatives with complete economics are needed. Changes to the inputs in the report are exploratory. |
+
+Use `node bin/pricer.mjs refresh old.json new.json private-folder` to generate a new assessment and changes.json from two input revisions. Previous files are retained. Review changed claims and dependencies before relying on the new output. No scheduled updates or register writes occur.
+
+## Release A · Seller caps
 
 Use this local prototype to ask what a higher seller liability cap is worth. The first example is fictional. It uses one possible loss in a year and deliberately leaves its probability unknown.
 
 **[Compare v2 and v3](comparison/README.md)** · [Guided skill](SKILL.md) · [Example input](examples/cap.json) · [Automated checks](tests/release-a.test.mjs)
 
-## Try it
+### Try it
 
 From the repository root in a full Git clone, use a modern Node.js runtime (tested with Node 26). There are no packages to install.
 
@@ -29,7 +68,7 @@ For the guided workflow, explicitly ask your coding assistant to read `v3/SKILL.
 
 **Save analysis** downloads a local JSON snapshot with the original and exploratory inputs. **Save business draft** downloads only a separate text reply. **Print legal brief** prints the current analysis. Edits do not change the original document or create a decision. To replay saved edits, review the JSON `input` record, update its evidence and revision, and save that object alone as the next input. Never treat an exploratory edit as a verified fact.
 
-## Input contract
+### Cap input contract
 
 Start from [cap.json](examples/cap.json). Every listed key must be present. Extra keys fail validation. Use null for allowed unknowns. Store real inputs and results outside this repository. Choose an authorized private folder and set `fictional` to false. The CLI then requires a destination outside the checkout. The browser downloads to your browser’s configured location, so check that location before using private data.
 
@@ -49,7 +88,7 @@ Start from [cap.json](examples/cap.json). Every listed key must be present. Extr
 
 The browser takes dollars. JSON monetary fields ending in Cents use integer cents up to $10B magnitude. Legacy damage fields are whole dollars. The calculator uses exact integer products for scenario comparisons and rounds half cents away from zero in reported amounts. Thresholds use unrounded inputs. Displayed percentages may be approximate.
 
-## Interpret the numbers
+### Interpret the numbers
 
 For the chosen alternative, subtract baseline payout from the proposed payout. Divide net margin difference by this additional exposure to find the annual break-even probability. At a specified annual chance, parity margin equals chance times additional exposure. Subtract parity margin from offered margin to find net economic difference. The scenario table is illustrative. It specifies no distribution or real-world likelihood.
 
