@@ -1,6 +1,6 @@
 ---
 name: legal-risk-pricer-v3
-description: Explicit v3 risk pricing in Claude Code for a liability cap, recording retention or marketplace work assignment, including event paths, control packages and study value.
+description: Explicit v3 risk pricing in Claude Code for a liability cap, recording retention or marketplace work assignment, including event paths, control packages, study value and opt-in decision registers.
 ---
 
 Read [the shared v3 workflow](../../../SKILL.md) and use its directory as the working directory. Keep the root v2 workflow separate.

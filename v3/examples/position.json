@@ -1,0 +1,14 @@
+[
+  {
+    "destination":"git","id":"cap-policy","version":"one","previous":null,
+    "jurisdiction":"Fictional East","effective":"2025-01-01",
+    "position":{
+      "kind":"House position","status":"Proposed","title":"Fictional cap exception",
+      "question":"When should the seller seek a separate review?",
+      "answer":"Check proposed changes to the aggregate cap.",
+      "conditions":"Exercise only. Confirm coverage first.",
+      "re_check_by":"2027-01-01","replaced_by":null
+    },
+    "reviewEvidence":null
+  }
+]

@@ -1,6 +1,19 @@
-# Legal Risk Pricer v3 · Releases A, B and C
+# Legal Risk Pricer v3 · Releases A through D
 
 Choose a seller cap comparison, a privacy launch or a marketplace scheduling decision. All examples are fictional. The offline report takes no external actions and never grants legal approval. Use a modern Node.js runtime in the v3 directory. No package installation is required.
+
+## Release D · Follow decisions and outcomes
+
+From the v3 directory run `node bin/register.mjs demo`. Open **register.html** in the printed report directory. The command builds a new fictional register without touching existing assessments, the original v2 register or a live Legal OS.
+
+- **Portfolio** shows two selected $1M exposures that share a single outage. The assumed 10% event gives $200,000 in expected loss and $2M together if it occurs.
+- **Review queue** links a revised policy to two matters. Inspect the North draft to see why a better offer changes the economics and why the policy still needs review.
+- **Outcomes** separates one event in ten completed windows from five pending records.
+- **History** preserves the original choice, later drafts, corrections and restored copies. **Imports** explains accepted, skipped and rejected rows.
+
+[Register guide](REGISTER.md) · [Fictional history](examples/history.json) · [Release D checks](tests/release-d.test.mjs)
+
+Register storage is opt-in. Ordinary comparisons never update it. The [settlement](examples/settlement.json) and [control budget](examples/budget.json) examples are standalone calculations. All demos use synthetic assumptions. Access, retention and legal review still need confirmation before private use.
 
 ## Release C · Follow the cost of a decision
 

@@ -1,0 +1,6 @@
+{
+  "type":"settlement","fictional":true,"months":12,"currency":"USD",
+  "basis":"Fictional future cash amounts with a stipulated 30% adverse rate and $100,000 already spent.",
+  "offer":40000000,"defense":15000000,"adverse":100000000,"bps":3000,"sunk":10000000,
+  "restriction":"Counterparty seeks a material operating restriction."
+}

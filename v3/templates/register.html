@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Decision register · Legal Risk Pricer</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153731;--jade:#08604e;--gray:#4c625b;--line:#d4ded8;--mint:#e4f2e8;--warm:#fff1de}
+body{margin:0;background:#f7f6f1;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+header,main,footer{width:min(1120px,93%);margin:auto}
+header,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:18px 0}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700}
+main,.panel{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+main{padding-top:22px}
+h1,h2,h3,p,pre{margin:0}
+h1,.big{font:normal clamp(31px,4vw,45px)/1.14 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:20px;letter-spacing:-.02em}
+h3{font-size:16px}
+.eyebrow{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:650}
+.sub,.eyebrow,footer{color:var(--gray)}
+.sub,footer{font-size:13px}
+footer{padding:24px 0}
+button,select,input,textarea{font:inherit;color:inherit;min-width:0;max-width:100%;min-height:42px;border:1px solid #b8c9bf;border-radius:7px;background:white;padding:8px 12px}
+button,summary,select{cursor:pointer}
+button{font-size:14px;font-weight:600}
+button:hover{background:var(--mint)}
+nav{justify-content:start;gap:6px}
+nav button{background:transparent;border:1px solid transparent}
+nav button[aria-pressed=true],.primary{background:var(--ink);color:white}
+:focus-visible{outline:3px solid #2b89a0;outline-offset:3px}
+section,details,article{border-radius:13px;padding:20px;border:1px solid var(--line);background:white;min-width:0}
+section> *+*,article> *+*,details[open]> *+*{margin-top:10px}
+summary{font-weight:600}
+.grid,.hero,.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
+.hero{background:var(--ink);color:white;padding:24px;border-radius:13px}
+.hero>div{min-width:0}
+.hero .big,.hero .eyebrow{color:#c0f2cb}
+.big{margin:8px 0;font-variant-numeric:lining-nums}
+.hero .big{font-size:clamp(30px,3.4vw,42px)}
+.hero button{color:var(--ink);margin-top:10px}
+.warn,.notice{background:var(--warm);color:#713c15;padding:10px 14px;border-radius:8px}
+.notice{background:var(--mint);color:var(--ink)}
+.metric{display:flex;gap:10px;align-items:baseline;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.metric b{text-align:right;font-variant-numeric:tabular-nums}
+label{display:grid;gap:5px;font-size:13px;font-weight:600;min-width:0}
+form>*+*{margin-top:12px}
+input,select,textarea{width:100%;font-size:16px;font-weight:400}
+.bar{display:flex;overflow:hidden;min-height:12px;border-radius:8px;background:var(--mint)}
+.bar span{background:var(--jade)}
+pre{white-space:pre-wrap;font:13px/1.5 monospace;background:#f6f7f4;padding:14px}
+[hidden]{display:none!important}
+@media(max-width:660px){section,details,article,.hero{padding:15px}.hero>div+div{padding-top:12px;border-top:1px solid #567169}button{min-height:44px}nav button{padding:8px}.row>*{min-width:0}}
+@media print{nav,button,footer,.actions{display:none}body{background:white}.hero,.hero .eyebrow,.hero .big{background:white;color:black}article{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg aria-hidden="true" height="27" width="30" viewBox="0 0 30 27"><path d="M1 25V12h7v13zm10 0V6h7v19zm10 0V1h7v24z" fill="#0a6a56"/></svg>Legal Risk Pricer <span class="eyebrow">v3 / D</span></div>
+<span id="mode" class="eyebrow"></span>
+</header>
+<main>
+<div class="row"><h1>Decision register</h1><span id="date" class="sub"></span></div>
+<nav aria-label="Register views"></nav>
+<div id="panel" class="panel" tabindex="-1"></div>
+</main>
+<footer>Local snapshot · Legal only · No automatic updates, approvals or messages. Save exports in an authorized private location.</footer>
+<script id="packet" type="application/json">REGISTER_DATA</script>
+<script type="module">
+REGISTER_UI
+</script>
+</body>
+</html>

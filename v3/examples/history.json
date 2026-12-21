@@ -1,0 +1,11 @@
+[
+  {
+    "scenario_name":"Fictional vendor renewal","date":"2024-10-02","risk_type":"Commercial",
+    "consensus_tier":"LOW","scores":{"V":9,"D":2,"E":2,"A":6},
+    "damage_range":{"low":10000000,"high":20000000},
+    "formula_scores":{"f1":2,"f2":65,"f3":25},"expected_exposure":{"low":240000,"high":480000},
+    "bottom_line":"Legacy exercise only.","top_mitigation":"Investigate coverage.",
+    "qa_confidence":"Medium","mode":"quick"
+  },
+  {"scenario_name":"Fictional incomplete record","date":"2024-10-01"}
+]
