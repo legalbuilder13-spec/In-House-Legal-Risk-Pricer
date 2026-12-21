@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Cap comparison · Legal Risk Pricer</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f6f1;--ink:#153731;--gray:#50655f;--line:#d9e0da;--jade:#0a6a56;--sea:#daf3df;--rust:#993d23}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main,header{width:min(1136px,92%);margin:auto}
+header,.row,.toolbar,.headline,.amounts,.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #c6d0c9}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em}
+.eyebrow,small,th{font-size:11px;line-height:1.5;letter-spacing:.09em;text-transform:uppercase;font-weight:650}
+.eyebrow,small,.sub{color:var(--gray)}
+.headline{margin:30px 0 22px}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1,.figure{font:normal clamp(31px,3.6vw,48px)/1.13 Georgia,serif;letter-spacing:-.035em}
+h2{font-size:18px;letter-spacing:-.025em}
+h3{font-size:15px}
+.sub{font-size:13px;margin-top:6px}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,input,select,.dollars{border:1px solid #becdc4;border-radius:7px;padding:10px 12px;background:white}
+button{font-size:13px;font-weight:600}
+button:hover{background:#f0f7f3}
+button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--jade)}
+:focus-visible,.dollars:focus-within{outline:3px solid #35859b;outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(280px,34fr) minmax(0,66fr);gap:22px;align-items:start}
+.box,details{border:1px solid var(--line);border-radius:14px;background:white;padding:22px}
+.stack{display:grid;gap:16px;min-width:0}
+label{display:block;font-size:13px;font-weight:600}
+label input,label select,.dollars{width:100%;margin-top:6px;font-size:16px;font-weight:400;min-height:44px}
+.dollars{display:flex;align-items:center;gap:8px;padding-block:0;color:var(--gray)}
+.dollars input{min-width:0;padding:8px 0;margin:0;border:0;color:var(--ink);background:none;outline:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.muted{background:#eef2ee;font-size:13px;color:#39574f;padding:12px;border-radius:7px;overflow-wrap:anywhere}
+#state{font-size:12px;color:var(--jade);font-weight:600}
+.hero{background:var(--ink);color:white;border-radius:14px;padding:24px 28px}
+.hero .eyebrow{color:#b6e4ce}
+.figure{font-size:clamp(48px,5.3vw,72px);color:#c0f2cb;margin:8px 0;font-variant-numeric:lining-nums}
+.hero p{color:#e0eee8}
+.amounts{border-top:1px solid #47645d;margin-top:20px;padding-top:16px;align-items:start}
+.amounts>div{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+.amounts b{display:block;font-size:clamp(17px,2vw,23px);font-weight:550;letter-spacing:-.03em}
+.amounts span{font-size:12px;color:#c9ded5}
+#action{background:#e0efe6;border-radius:10px;padding:17px 21px}
+#action.hold,[role=alert]{background:#fff0e2;color:#73371e}
+[role=alert]{padding:16px;border-radius:12px}
+#action p{margin-top:4px}
+#action ul{padding-left:18px;margin:6px 0 0}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid #e6ebe6;overflow-wrap:anywhere}
+th{color:var(--gray);letter-spacing:.035em}
+th:first-child,td:first-child{text-align:left}
+td.positive{color:var(--jade)}
+td.negative{color:var(--rust)}
+td:last-child{font-weight:650}
+tr.selected{background:#e6f3ec}
+.chip{display:inline-block;font-size:11px;margin-left:6px;padding:1px 6px;border-radius:4px;background:#eef1eb;color:#325246}
+.path+.path{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.path p{margin-top:5px}
+details{padding:17px 21px;min-width:0}
+summary{font-weight:600;cursor:pointer}
+details p{margin:12px 0 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+footer{margin:24px 0 42px;font-size:12px;color:var(--gray)}
+[hidden]{display:none!important}
+@media(max-width:830px){.grid{grid-template-columns:100%}.stack{gap:13px}.headline{margin:22px 0}.hero,.box{padding:18px}.toolbar{gap:6px}.pair{grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}}
+@media(max-width:480px){th,td{padding:8px 3px;font-size:12px}th{font-size:10px;letter-spacing:0}.amounts>div{flex-basis:110px}button{min-height:44px}.chip{display:block;margin:3px 0;font-size:10px}.hero .figure{font-size:37px}}
+#printout{display:none}
+@media print{@page{margin:14mm}body{background:white;color:black}header,main{display:none}#printout{display:block;font:10pt/1.36 sans-serif}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg aria-hidden="true" height="27" width="30" viewBox="0 0 30 27"><path d="M1 25V12h7v13zm10 0V6h7v19zm10 0V1h7v24z" fill="#0a6a56"/></svg>Legal Risk Pricer <small>v3 / A</small></div>
+  <span class="eyebrow" id="context"></span>
+</header>
+<main>
+  <div class="headline">
+    <div><h1 id="question"></h1><p class="sub" id="meta"></p></div>
+    <div class="toolbar" id="tools">
+      <button id="save">Save analysis</button>
+      <button id="reply">Save business draft</button>
+      <button class="primary" id="print">Print legal brief</button>
+    </div>
+  </div>
+  <div class="grid">
+    <section class="box stack" id="inputs" aria-label="Comparison inputs">
+      <div class="row"><h2>Deal terms</h2><button id="reset">Reset</button></div>
+      <div id="state"></div>
+      <label>Available alternative
+        <select id="baseline"><option value="lower">Sign at the lower cap</option><option value="walk">Walk away · no deal</option></select>
+      </label>
+      <div class="pair">
+        <label id="lowLabel">Lower cap<span class="dollars">$<input id="lowerCapCents" inputmode="decimal" autocomplete="off"></span></label>
+        <label>Proposed cap<span class="dollars">$<input id="higherCapCents" inputmode="decimal" autocomplete="off"></span></label>
+      </div>
+      <label>Loss before caps<span class="dollars">$<input id="lossCents" inputmode="decimal" placeholder="Unknown" autocomplete="off"></span></label>
+      <label id="extraLabel">Extra margin for higher cap<span class="dollars">$<input id="extraMarginCents" inputmode="decimal" placeholder="Unknown" autocomplete="off"></span></label>
+      <label id="dealLabel">Total margin from signing<span class="dollars">$<input id="dealMarginCents" inputmode="decimal" placeholder="Unknown" autocomplete="off"></span></label>
+      <label>How does the cap apply?
+        <select id="coverage"><option value="capped">Loss falls under the cap</option><option value="uncapped">Loss is uncapped</option><option value="disputed">Carve-out unresolved</option></select>
+      </label>
+      <label>Assumed annual chance (%)<input id="probabilityPct" inputmode="decimal" placeholder="Unknown" autocomplete="off"></label>
+      <div class="muted" id="original"></div>
+    </section>
+    <div class="stack">
+      <div id="error" role="alert" hidden></div>
+      <div id="results" class="stack">
+        <section class="hero" id="hero" aria-live="polite"></section>
+        <section id="action"></section>
+        <section class="box" id="paths"></section>
+        <details id="details"><summary>Calculation and source notes</summary><div id="notes"></div></details>
+        <details><summary>Business reply · draft</summary><pre id="draft"></pre></details>
+      </div>
+    </div>
+  </div>
+  <footer>Seller perspective · Supplied facts only · No legal approval · Changes stay in this page until saved</footer>
+</main>
+<pre id="printout"></pre>
+<script type="application/json" id="packet">INPUT_JSON</script>
+<script type="module">
+SHARED_ENGINE
+REPORT_UI
+</script>
+</body>
+</html>

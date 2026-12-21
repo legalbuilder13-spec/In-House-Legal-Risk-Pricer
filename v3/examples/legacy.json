@@ -1,0 +1,14 @@
+{
+  "type": "legacy",
+  "id": "legacy-001",
+  "revision": 1,
+  "fictional": true,
+  "asOf": "2026-12-20",
+  "currency": "USD",
+  "V": 9,
+  "D": 2,
+  "E": 2,
+  "A": 6,
+  "D_mag_low": 10000000,
+  "D_mag_high": 20000000
+}

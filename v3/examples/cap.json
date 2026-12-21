@@ -1,0 +1,30 @@
+{
+  "type": "cap",
+  "id": "demo-001",
+  "revision": 1,
+  "fictional": true,
+  "asOf": "2026-12-20",
+  "owner": "Commercial lead",
+  "question": "Is the higher liability cap worth it?",
+  "jurisdiction": "United States · fictional agreement",
+  "currency": "USD",
+  "months": 12,
+  "role": "seller",
+  "baseline": "lower",
+  "coverage": "capped",
+  "constraint": "eligible",
+  "lowerCapCents": 100000000,
+  "higherCapCents": 500000000,
+  "lossCents": 300000000,
+  "extraMarginCents": 6500000,
+  "dealMarginCents": 24000000,
+  "probabilityPct": null,
+  "basis": {
+    "caps": "Fictional redline §12. One aggregate cap for the modeled claim.",
+    "loss": "Illustrative single loss before caps. No insurance or separate defense costs.",
+    "margin": "Fictional deal sheet. Additional contribution versus the lower cap, total contribution versus walking away. Both net of certain costs.",
+    "coverage": "Fictional counsel assumption. The same loss falls within both caps.",
+    "constraint": "Illustrative comparison only. No binding policy limit in this exercise.",
+    "probability": "Unknown. No matched frequency data supplied."
+  }
+}
