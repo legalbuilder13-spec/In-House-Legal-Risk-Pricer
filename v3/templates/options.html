@@ -66,11 +66,21 @@ li+li{margin-top:6px}
 #paper,[hidden]{display:none!important}
 @media(max-width:740px){#hero{grid-template-columns:1fr;padding:17px;gap:13px}#hero .side{border:0;border-top:1px solid #567169;padding:12px 0 0}section,details{padding:14px}button{min-height:44px}#editor .top{align-items:stretch;flex-direction:column}.metric{font-size:14px;padding-block:9px}article{padding:13px}}
 @media print{header,main{display:none}#paper{display:block!important;font:10pt/1.35 sans-serif}body{background:white;color:black}}
+#hero .signal{margin-top:12px;font-weight:600}
+#analysis{display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+#scenarios{background:#eef3ed}
+#analysis h2+ p,#analysis h3+ p,#analysis details,#analysis article{margin-top:9px}
+#analysis .sub,#scenarios,.row>*{overflow-wrap:anywhere;min-width:0}
+#analysis .row{align-items:baseline}
+#analysis .bar{height:7px;width:100%;background:#e4ebe6;border-radius:5px;margin:6px 0 10px;overflow:hidden}
+#analysis .bar span{display:block;height:100%;background:var(--jade)}
+#analysis .warn{border-radius:6px;padding:6px 10px}
+input:read-only:not([type=file]){background:#f5f7f4;color:var(--gray)}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><svg aria-hidden="true" height="27" width="30" viewBox="0 0 30 27"><path d="M1 25V12h7v13zm10 0V6h7v19zm10 0V1h7v24z" fill="#0a6a56"/></svg> Legal Risk Pricer <span class="eyebrow">v3 / B</span></div>
+  <div class="brand"><svg aria-hidden="true" height="27" width="30" viewBox="0 0 30 27"><path d="M1 25V12h7v13zm10 0V6h7v19zm10 0V1h7v24z" fill="#0a6a56"/></svg> Legal Risk Pricer <span id="version" class="eyebrow">v3 / B</span></div>
   <span id="context" class="eyebrow"></span>
 </header>
 <main>
@@ -84,8 +94,14 @@ li+li{margin-top:6px}
   <section id="error" role="alert" hidden></section>
   <div id="results">
     <section id="hero" aria-live="polite"></section>
+    <section id="scenarios" hidden>
+      <div class="row"><h2>Explore the decision</h2><button id="resetScenario">Restore original</button></div>
+      <div class="terms" id="choices"></div>
+      <p class="sub" id="summary"></p>
+    </section>
     <section><div class="row"><h2>Compare alternatives</h2><span class="sub">Select an underlined figure to inspect its source.</span></div><div id="options"></div></section>
   </div>
+  <div id="analysis" hidden></div>
   <section id="editor">
     <div class="top"><h2>Test assumptions</h2><select id="choose" aria-label="Alternative to edit"></select><button id="reset">Reset all</button></div>
     <div class="terms" id="terms"></div>

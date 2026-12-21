@@ -1,0 +1,437 @@
+{
+  "type": "options",
+  "revision": 1,
+  "fictional": true,
+  "asOf": "2026-12-20",
+  "currency": "USD",
+  "months": 12,
+  "jurisdiction": "Fictional US market",
+  "mode": "research",
+  "scope": {
+    "description": "Fictional case packet only. No external requests.",
+    "briefConfirmed": true,
+    "confirmed": true,
+    "external": false
+  },
+  "id": "pilot-inquiry",
+  "topic": "classification",
+  "question": "Should we offer an opt-in scheduling pilot?",
+  "owner": "Operations lead",
+  "baseline": "voluntary",
+  "facts": {
+    "population": "400 potential participants. The population in comparable matters is unknown.",
+    "position": "Operations expects a voluntary pilot to fill shifts faster.",
+    "safeguards": "A refusal audit checks for changes in access to offers.",
+    "timing": "Compare each alternative over one year.",
+    "reversibility": "A pilot can be stopped. Previously assigned work cannot be undone.",
+    "objection": "A challenger could point to set pay and practical pressure to accept.",
+    "reversal": "Declining a shift affects access to work or the pilot economics change.",
+    "choice": "Both designs let participants decline without affecting future offers.",
+    "compensation": "The platform sets the displayed rate.",
+    "control": "No exclusivity in the terms. Actual enforcement of decline rules needs verification."
+  },
+  "options": [
+    {
+      "id": "voluntary",
+      "kind": "voluntary",
+      "label": "Voluntary selection",
+      "constraint": "eligible",
+      "reason": "Current practice is described in the operating record.",
+      "requires": [
+        "work-rule",
+        "practice"
+      ],
+      "contribution": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "cost": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "expected": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "severe": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "controls": []
+    },
+    {
+      "id": "pilot",
+      "kind": "pilot",
+      "label": "Limited opt-in pilot",
+      "constraint": "eligible",
+      "reason": "The pilot preserves choice under the exercise assumptions.",
+      "requires": [
+        "work-rule",
+        "practice"
+      ],
+      "contribution": {
+        "cents": 7000000,
+        "source": "pilot-estimate"
+      },
+      "cost": {
+        "cents": 2500000,
+        "source": "pilot-estimate"
+      },
+      "expected": null,
+      "severe": null,
+      "controls": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "work-rule",
+      "kind": "authority",
+      "matter": null,
+      "locator": "Fictional work rule §4",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "The exercise requires a review of actual control.",
+      "quote": "Evaluate choice, compensation, supervision and refusal consequences together in this fictional exercise.",
+      "document": "Synthetic case file. Evaluate choice, compensation, supervision and refusal consequences together in this fictional exercise.",
+      "limits": "Illustrative only. No real legal authority or measured forecast.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "practice",
+      "kind": "internal",
+      "matter": null,
+      "locator": "Operations brief",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Scope and current practice.",
+      "quote": "400 potential participants can choose work. The platform displays a set rate. The opt-in pilot preserves that choice.",
+      "document": "Synthetic case file. 400 potential participants can choose work. The platform displays a set rate. The opt-in pilot preserves that choice.",
+      "limits": "Illustrative only. No real legal authority or measured forecast.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "voluntary-estimate",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Finance exercise · Voluntary selection",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "One-year contribution, implementation cost and separate loss scenarios.",
+      "quote": "One-year change from current practice. Contribution $0, implementation $0. Expected loss $0, severe loss $0 on an incremental basis.",
+      "document": "One-year change from current practice. Contribution $0, implementation $0. Expected loss $0, severe loss $0 on an incremental basis.",
+      "limits": "Stipulated USD assumptions over 12 months. Timing is in contribution. Severe loss is a distinct stress case.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "pilot-estimate",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Finance exercise · Limited opt-in pilot",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "One-year contribution, implementation cost and separate loss scenarios.",
+      "quote": "One-year change from current practice. Contribution $70,000, implementation $25,000.",
+      "document": "One-year change from current practice. Contribution $70,000, implementation $25,000.",
+      "limits": "Stipulated USD assumptions over 12 months. Timing is in contribution. Severe loss is a distinct stress case.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "model",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Exercise assumptions · inquiry paths",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Stipulated test inputs. All rates are fictional judgments over a single year.",
+      "quote": "pilot.loss.defense $50,000\npilot.loss.award $1,000,000\npilot.loss.follow-up $200,000\npilot.rate.inquiry none 90% / open 10%\npilot.rate.outcome favorable 70% / adverse 30%\npilot.rate.follow end 50% / action 50%\npilot.control.audit $1,500 removes follow-up\npilot.control.training $2,500 removes follow-up\nEither measure eliminates the same follow-on cost. Spend includes all one-year costs and lost contribution.",
+      "document": "pilot.loss.defense $50,000\npilot.loss.award $1,000,000\npilot.loss.follow-up $200,000\npilot.rate.inquiry none 90% / open 10%\npilot.rate.outcome favorable 70% / adverse 30%\npilot.rate.follow end 50% / action 50%\npilot.control.audit $1,500 removes follow-up\npilot.control.training $2,500 removes follow-up\nEither measure eliminates the same follow-on cost. Spend includes all one-year costs and lost contribution.",
+      "limits": "Exercise only. No observed frequency or legal conclusion.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "stress",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Scenario notes · annual USD",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Stipulated test inputs. All rates are fictional judgments over a single year.",
+      "quote": "more-inquiries pilot.rate.inquiry none 80% / open 20%\nhigher-stakes pilot.rate.outcome favorable 60% / adverse 40%\nhigher-stakes pilot.loss.award $1,500,000\nlower-stakes pilot.rate.outcome favorable 80% / adverse 20%\nlower-stakes pilot.loss.award $750,000\ncheaper pilot.cost $20,000\nslower pilot.contribution $60,000\ndefense pilot.loss.defense $75,000\nmore-followup pilot.rate.follow end 25% / action 75%\nlarger-followup pilot.loss.follow-up $300,000\ncontrol-cost pilot.control.audit $3,500\ncontrol-cost pilot.control.training $3,000",
+      "document": "more-inquiries pilot.rate.inquiry none 80% / open 20%\nhigher-stakes pilot.rate.outcome favorable 60% / adverse 40%\nhigher-stakes pilot.loss.award $1,500,000\nlower-stakes pilot.rate.outcome favorable 80% / adverse 20%\nlower-stakes pilot.loss.award $750,000\ncheaper pilot.cost $20,000\nslower pilot.contribution $60,000\ndefense pilot.loss.defense $75,000\nmore-followup pilot.rate.follow end 25% / action 75%\nlarger-followup pilot.loss.follow-up $300,000\ncontrol-cost pilot.control.audit $3,500\ncontrol-cost pilot.control.training $3,000",
+      "limits": "Exercise only. No observed frequency or legal conclusion.",
+      "state": "verified",
+      "checked": true
+    }
+  ],
+  "advanced": {
+    "trees": [
+      {
+        "id": "pilot",
+        "source": "model",
+        "rationale": "The fictional inquiry triggers defense costs regardless of outcome. A follow-on is possible only after an adverse outcome.",
+        "root": "inquiry",
+        "nodes": [
+          {
+            "id": "inquiry",
+            "branches": [
+              {
+                "id": "none",
+                "label": "No inquiry",
+                "bps": 9000,
+                "costs": [],
+                "next": null
+              },
+              {
+                "id": "open",
+                "label": "Inquiry",
+                "bps": 1000,
+                "costs": [
+                  "defense"
+                ],
+                "next": "outcome"
+              }
+            ]
+          },
+          {
+            "id": "outcome",
+            "branches": [
+              {
+                "id": "favorable",
+                "label": "Favorable defense",
+                "bps": 7000,
+                "costs": [],
+                "next": null
+              },
+              {
+                "id": "adverse",
+                "label": "Adverse outcome",
+                "bps": 3000,
+                "costs": [
+                  "award"
+                ],
+                "next": "follow"
+              }
+            ]
+          },
+          {
+            "id": "follow",
+            "branches": [
+              {
+                "id": "end",
+                "label": "No follow-on",
+                "bps": 5000,
+                "costs": [],
+                "next": null
+              },
+              {
+                "id": "action",
+                "label": "Follow-on action",
+                "bps": 5000,
+                "costs": [
+                  "follow-up"
+                ],
+                "next": null
+              }
+            ]
+          }
+        ],
+        "costs": [
+          {
+            "id": "defense",
+            "label": "Defense",
+            "cents": 5000000,
+            "group": null
+          },
+          {
+            "id": "award",
+            "label": "Additional adverse cost",
+            "cents": 100000000,
+            "group": null
+          },
+          {
+            "id": "follow-up",
+            "label": "Follow-on cost",
+            "cents": 20000000,
+            "group": null
+          }
+        ],
+        "groups": [],
+        "controls": [
+          {
+            "id": "audit",
+            "label": "Audit",
+            "cost": 150000,
+            "removes": [
+              "follow-up"
+            ]
+          },
+          {
+            "id": "training",
+            "label": "Training",
+            "cost": 250000,
+            "removes": [
+              "follow-up"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "audit",
+            "label": "Audit only",
+            "controls": [
+              "audit"
+            ]
+          },
+          {
+            "id": "training",
+            "label": "Training only",
+            "controls": [
+              "training"
+            ]
+          },
+          {
+            "id": "both",
+            "label": "Audit and training",
+            "controls": [
+              "audit",
+              "training"
+            ]
+          }
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "more-inquiries",
+        "label": "More inquiries",
+        "reason": "Double inquiry frequency to 20% with other rates fixed.",
+        "changes": {
+          "pilot.rate.inquiry": [
+            8000,
+            2000
+          ]
+        },
+        "source": "stress"
+      },
+      {
+        "id": "higher-stakes",
+        "label": "Higher stakes",
+        "reason": "Test a 40% adverse rate and $1.5M additional cost together.",
+        "changes": {
+          "pilot.rate.outcome": [
+            6000,
+            4000
+          ],
+          "pilot.loss.award": 150000000
+        },
+        "source": "stress"
+      },
+      {
+        "id": "lower-stakes",
+        "label": "Lower stakes",
+        "reason": "Test a 20% adverse rate and $750K additional cost together.",
+        "changes": {
+          "pilot.rate.outcome": [
+            8000,
+            2000
+          ],
+          "pilot.loss.award": 75000000
+        },
+        "source": "stress"
+      },
+      {
+        "id": "cheaper",
+        "label": "Lower setup cost",
+        "reason": "Reduce implementation to $20,000.",
+        "changes": {
+          "pilot.cost": 2000000
+        },
+        "source": "stress"
+      },
+      {
+        "id": "slower",
+        "label": "Slower adoption",
+        "reason": "Reduce contribution to $60,000.",
+        "changes": {
+          "pilot.contribution": 6000000
+        },
+        "source": "stress"
+      },
+      {
+        "id": "defense",
+        "label": "More expensive defense",
+        "reason": "Raise defense spend to $75,000 per inquiry.",
+        "changes": {
+          "pilot.loss.defense": 7500000
+        },
+        "source": "stress"
+      },
+      {
+        "id": "more-followup",
+        "label": "More follow-on actions",
+        "reason": "Raise the follow-on rate after an adverse outcome to 75%.",
+        "changes": {
+          "pilot.rate.follow": [
+            2500,
+            7500
+          ]
+        },
+        "source": "stress"
+      },
+      {
+        "id": "larger-followup",
+        "label": "Costlier follow-on",
+        "reason": "Increase follow-on costs to $300,000.",
+        "changes": {
+          "pilot.loss.follow-up": 30000000
+        },
+        "source": "stress"
+      },
+      {
+        "id": "control-cost",
+        "label": "Control costs rise",
+        "source": "stress",
+        "reason": "Annual audit and training costs rise to $3,500 and $3,000. Choose a package to test its impact.",
+        "changes": {
+          "pilot.control.audit": 350000,
+          "pilot.control.training": 300000
+        }
+      }
+    ],
+    "study": null,
+    "simulation": {
+      "option": "pilot",
+      "trials": 100000,
+      "seeds": [
+        17,
+        42,
+        2026
+      ],
+      "dependencies": "conditional",
+      "rationale": "Draw one mutually exclusive annual outcome using the supplied conditional tree. Separate scenarios test changes to the inputs."
+    }
+  }
+}

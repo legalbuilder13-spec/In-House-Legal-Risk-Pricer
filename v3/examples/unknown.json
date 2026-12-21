@@ -1,0 +1,271 @@
+{
+  "type": "options",
+  "revision": 1,
+  "fictional": true,
+  "asOf": "2026-12-20",
+  "currency": "USD",
+  "months": 12,
+  "jurisdiction": "Fictional US market",
+  "mode": "research",
+  "scope": {
+    "description": "Fictional case packet only. No external requests.",
+    "briefConfirmed": true,
+    "confirmed": true,
+    "external": false
+  },
+  "id": "pilot-unknown",
+  "topic": "classification",
+  "question": "Should we offer an opt-in scheduling pilot?",
+  "owner": "Operations lead",
+  "baseline": "voluntary",
+  "facts": {
+    "population": "400 potential participants. The population in comparable matters is unknown.",
+    "position": "Operations expects a voluntary pilot to fill shifts faster.",
+    "safeguards": "A refusal audit checks for changes in access to offers.",
+    "timing": "Compare each alternative over one year.",
+    "reversibility": "A pilot can be stopped. Previously assigned work cannot be undone.",
+    "objection": "A challenger could point to set pay and practical pressure to accept.",
+    "reversal": "Declining a shift affects access to work or the pilot economics change.",
+    "choice": "Both designs let participants decline without affecting future offers.",
+    "compensation": "The platform sets the displayed rate.",
+    "control": "No exclusivity in the terms. Actual enforcement of decline rules needs verification."
+  },
+  "options": [
+    {
+      "id": "voluntary",
+      "kind": "voluntary",
+      "label": "Voluntary selection",
+      "constraint": "eligible",
+      "reason": "Current practice is described in the operating record.",
+      "requires": [
+        "work-rule",
+        "practice"
+      ],
+      "contribution": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "cost": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "expected": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "severe": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "controls": []
+    },
+    {
+      "id": "pilot",
+      "kind": "pilot",
+      "label": "Limited opt-in pilot",
+      "constraint": "eligible",
+      "reason": "The pilot preserves choice under the exercise assumptions.",
+      "requires": [
+        "work-rule",
+        "practice"
+      ],
+      "contribution": {
+        "cents": 11000000,
+        "source": "pilot-estimate"
+      },
+      "cost": {
+        "cents": 8000000,
+        "source": "pilot-estimate"
+      },
+      "expected": null,
+      "severe": null,
+      "controls": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "work-rule",
+      "kind": "authority",
+      "matter": null,
+      "locator": "Fictional work rule §4",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "The exercise requires a review of actual control.",
+      "quote": "Evaluate choice, compensation, supervision and refusal consequences together in this fictional exercise.",
+      "document": "Synthetic case file. Evaluate choice, compensation, supervision and refusal consequences together in this fictional exercise.",
+      "limits": "Illustrative only. No real legal authority or measured forecast.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "practice",
+      "kind": "internal",
+      "matter": null,
+      "locator": "Operations brief",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Scope and current practice.",
+      "quote": "400 potential participants can choose work. The platform displays a set rate. The opt-in pilot preserves that choice.",
+      "document": "Synthetic case file. 400 potential participants can choose work. The platform displays a set rate. The opt-in pilot preserves that choice.",
+      "limits": "Illustrative only. No real legal authority or measured forecast.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "voluntary-estimate",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Finance exercise · Voluntary selection",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "One-year contribution, implementation cost and separate loss scenarios.",
+      "quote": "One-year change from current practice. Contribution $0, implementation $0. Expected loss $0, severe loss $0 on an incremental basis.",
+      "document": "One-year change from current practice. Contribution $0, implementation $0. Expected loss $0, severe loss $0 on an incremental basis.",
+      "limits": "Stipulated USD assumptions over 12 months. Timing is in contribution. Severe loss is a distinct stress case.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "pilot-estimate",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Finance exercise · Limited opt-in pilot",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "One-year contribution, implementation cost and separate loss scenarios.",
+      "quote": "One-year change from current practice. Contribution $110,000, implementation $80,000.",
+      "document": "One-year change from current practice. Contribution $110,000, implementation $80,000.",
+      "limits": "Stipulated USD assumptions over 12 months. Timing is in contribution. Severe loss is a distinct stress case.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "model",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Unresolved incident rate",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Stipulated test inputs. All rates are fictional judgments over a single year.",
+      "quote": "pilot.loss.award $1,000,000\npilot.rate.incident none unknown / loss unknown",
+      "document": "pilot.loss.award $1,000,000\npilot.rate.incident none unknown / loss unknown",
+      "limits": "Exercise only. No observed frequency or legal conclusion.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "stress",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Illustrative stresses only",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Stipulated test inputs. All rates are fictional judgments over a single year.",
+      "quote": "lower pilot.rate.incident none 99% / loss 1%\nhigher pilot.rate.incident none 95% / loss 5%",
+      "document": "lower pilot.rate.incident none 99% / loss 1%\nhigher pilot.rate.incident none 95% / loss 5%",
+      "limits": "Exercise only. No observed frequency or legal conclusion.",
+      "state": "verified",
+      "checked": true
+    }
+  ],
+  "advanced": {
+    "trees": [
+      {
+        "id": "pilot",
+        "source": "model",
+        "rationale": "No matching exposure data. Obtain a comparable population and an observation period before estimating the incident rate.",
+        "root": "incident",
+        "nodes": [
+          {
+            "id": "incident",
+            "branches": [
+              {
+                "id": "none",
+                "label": "No incident",
+                "bps": null,
+                "costs": [],
+                "next": null
+              },
+              {
+                "id": "loss",
+                "label": "Incident",
+                "bps": null,
+                "costs": [
+                  "award"
+                ],
+                "next": null
+              }
+            ]
+          }
+        ],
+        "costs": [
+          {
+            "id": "award",
+            "label": "Incident cost",
+            "cents": 100000000,
+            "group": null
+          }
+        ],
+        "groups": [],
+        "controls": [],
+        "packages": []
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "lower",
+        "label": "1% stress",
+        "reason": "Illustration only. No observed rate.",
+        "changes": {
+          "pilot.rate.incident": [
+            9900,
+            100
+          ]
+        },
+        "source": "stress"
+      },
+      {
+        "id": "higher",
+        "label": "5% stress",
+        "reason": "Illustration only. No observed rate.",
+        "changes": {
+          "pilot.rate.incident": [
+            9500,
+            500
+          ]
+        },
+        "source": "stress"
+      }
+    ],
+    "study": null,
+    "simulation": {
+      "option": "pilot",
+      "trials": 100000,
+      "seeds": [
+        17,
+        42,
+        2026
+      ],
+      "dependencies": "unknown",
+      "rationale": "Draw one mutually exclusive annual outcome using the supplied conditional tree. Separate scenarios test changes to the inputs."
+    }
+  }
+}

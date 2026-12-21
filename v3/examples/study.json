@@ -1,0 +1,335 @@
+{
+  "type": "options",
+  "revision": 1,
+  "fictional": true,
+  "asOf": "2026-12-20",
+  "currency": "USD",
+  "months": 12,
+  "jurisdiction": "Fictional US market",
+  "mode": "research",
+  "scope": {
+    "description": "Fictional case packet only. No external requests.",
+    "briefConfirmed": true,
+    "confirmed": true,
+    "external": false
+  },
+  "id": "study-pilot",
+  "topic": "classification",
+  "question": "Should we offer an opt-in scheduling pilot?",
+  "owner": "Operations lead",
+  "baseline": "voluntary",
+  "facts": {
+    "population": "400 potential participants. The population in comparable matters is unknown.",
+    "position": "Operations expects a voluntary pilot to fill shifts faster.",
+    "safeguards": "A refusal audit checks for changes in access to offers.",
+    "timing": "Compare each alternative over one year.",
+    "reversibility": "A pilot can be stopped. Previously assigned work cannot be undone.",
+    "objection": "A challenger could point to set pay and practical pressure to accept.",
+    "reversal": "Declining a shift affects access to work or the pilot economics change.",
+    "choice": "Both designs let participants decline without affecting future offers.",
+    "compensation": "The platform sets the displayed rate.",
+    "control": "No exclusivity in the terms. Actual enforcement of decline rules needs verification."
+  },
+  "options": [
+    {
+      "id": "voluntary",
+      "kind": "voluntary",
+      "label": "Voluntary selection",
+      "constraint": "eligible",
+      "reason": "Current practice is described in the operating record.",
+      "requires": [
+        "work-rule",
+        "practice"
+      ],
+      "contribution": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "cost": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "expected": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "severe": {
+        "cents": 0,
+        "source": "voluntary-estimate"
+      },
+      "controls": []
+    },
+    {
+      "id": "pilot",
+      "kind": "pilot",
+      "label": "Limited opt-in pilot",
+      "constraint": "eligible",
+      "reason": "The pilot preserves choice under the exercise assumptions.",
+      "requires": [
+        "work-rule",
+        "practice"
+      ],
+      "contribution": {
+        "cents": 11000000,
+        "source": "pilot-estimate"
+      },
+      "cost": {
+        "cents": 8000000,
+        "source": "pilot-estimate"
+      },
+      "expected": null,
+      "severe": null,
+      "controls": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "work-rule",
+      "kind": "authority",
+      "matter": null,
+      "locator": "Fictional work rule §4",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "The exercise requires a review of actual control.",
+      "quote": "Evaluate choice, compensation, supervision and refusal consequences together in this fictional exercise.",
+      "document": "Synthetic case file. Evaluate choice, compensation, supervision and refusal consequences together in this fictional exercise.",
+      "limits": "Illustrative only. No real legal authority or measured forecast.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "practice",
+      "kind": "internal",
+      "matter": null,
+      "locator": "Operations brief",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Scope and current practice.",
+      "quote": "400 potential participants can choose work. The platform displays a set rate. The opt-in pilot preserves that choice.",
+      "document": "Synthetic case file. 400 potential participants can choose work. The platform displays a set rate. The opt-in pilot preserves that choice.",
+      "limits": "Illustrative only. No real legal authority or measured forecast.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "voluntary-estimate",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Finance exercise · Voluntary selection",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "One-year contribution, implementation cost and separate loss scenarios.",
+      "quote": "One-year change from current practice. Contribution $0, implementation $0. Expected loss $0, severe loss $0 on an incremental basis.",
+      "document": "One-year change from current practice. Contribution $0, implementation $0. Expected loss $0, severe loss $0 on an incremental basis.",
+      "limits": "Stipulated USD assumptions over 12 months. Timing is in contribution. Severe loss is a distinct stress case.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "pilot-estimate",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Finance exercise · Limited opt-in pilot",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "One-year contribution, implementation cost and separate loss scenarios.",
+      "quote": "One-year change from current practice. Contribution $110,000, implementation $80,000.",
+      "document": "One-year change from current practice. Contribution $110,000, implementation $80,000.",
+      "limits": "Stipulated USD assumptions over 12 months. Timing is in contribution. Severe loss is a distinct stress case.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "model",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Exercise assumptions · rare incident",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Stipulated test inputs. All rates are fictional judgments over a single year.",
+      "quote": "pilot.loss.award $1,000,000\npilot.rate.incident none 99% / loss 1%",
+      "document": "pilot.loss.award $1,000,000\npilot.rate.incident none 99% / loss 1%",
+      "limits": "Exercise only. No observed frequency or legal conclusion.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "stress",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Demand and risk scenarios",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Stipulated test inputs. All rates are fictional judgments over a single year.",
+      "quote": "strong pilot.contribution $190,000\nweak pilot.contribution $30,000\nsevere pilot.loss.award $2,000,000\nfrequent pilot.rate.incident none 96% / loss 4%\noverrun pilot.cost $100,000",
+      "document": "strong pilot.contribution $190,000\nweak pilot.contribution $30,000\nsevere pilot.loss.award $2,000,000\nfrequent pilot.rate.incident none 96% / loss 4%\noverrun pilot.cost $100,000",
+      "limits": "Exercise only. No observed frequency or legal conclusion.",
+      "state": "verified",
+      "checked": true
+    },
+    {
+      "id": "study",
+      "kind": "assumption",
+      "matter": null,
+      "locator": "Demand study · cost and accuracy",
+      "pinpoint": "Paragraph 1",
+      "date": "2026-12-10",
+      "retrieved": "2026-12-20",
+      "expires": "2027-01-31",
+      "jurisdiction": "Fictional US market",
+      "claim": "Stipulated test inputs. All rates are fictional judgments over a single year.",
+      "quote": "study.fee $20,000\nstudy.delay $5,000\nstudy.strong 50% high 100% / low 0%\nstudy.weak 50% high 0% / low 100%",
+      "document": "study.fee $20,000\nstudy.delay $5,000\nstudy.strong 50% high 100% / low 0%\nstudy.weak 50% high 0% / low 100%",
+      "limits": "Exercise only. No observed frequency or legal conclusion.",
+      "state": "verified",
+      "checked": true
+    }
+  ],
+  "advanced": {
+    "trees": [
+      {
+        "id": "pilot",
+        "source": "model",
+        "rationale": "A single stipulated loss can occur over the year. The study resolves demand only. It gives no information about loss frequency.",
+        "root": "incident",
+        "nodes": [
+          {
+            "id": "incident",
+            "branches": [
+              {
+                "id": "none",
+                "label": "No incident",
+                "bps": 9900,
+                "costs": [],
+                "next": null
+              },
+              {
+                "id": "loss",
+                "label": "Incident",
+                "bps": 100,
+                "costs": [
+                  "award"
+                ],
+                "next": null
+              }
+            ]
+          }
+        ],
+        "costs": [
+          {
+            "id": "award",
+            "label": "Incident cost",
+            "cents": 100000000,
+            "group": null
+          }
+        ],
+        "groups": [],
+        "controls": [],
+        "packages": []
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "strong",
+        "label": "Strong demand",
+        "reason": "Contribution rises to $190,000.",
+        "changes": {
+          "pilot.contribution": 19000000
+        },
+        "source": "stress"
+      },
+      {
+        "id": "weak",
+        "label": "Weak demand",
+        "reason": "Contribution falls to $30,000.",
+        "changes": {
+          "pilot.contribution": 3000000
+        },
+        "source": "stress"
+      },
+      {
+        "id": "severe",
+        "label": "Larger incident",
+        "reason": "One incident costs $2M.",
+        "changes": {
+          "pilot.loss.award": 200000000
+        },
+        "source": "stress"
+      },
+      {
+        "id": "frequent",
+        "label": "More incidents",
+        "reason": "Test a 4% rate.",
+        "changes": {
+          "pilot.rate.incident": [
+            9600,
+            400
+          ]
+        },
+        "source": "stress"
+      },
+      {
+        "id": "overrun",
+        "label": "Setup overrun",
+        "reason": "Test $100,000 of implementation cost.",
+        "changes": {
+          "pilot.cost": 10000000
+        },
+        "source": "stress"
+      }
+    ],
+    "study": {
+      "source": "study",
+      "reason": "Fictional benchmark. A perfect study reveals strong or weak demand before choosing the pilot. Each has equal weight. Delay cost is incremental.",
+      "fee": 2000000,
+      "delay": 500000,
+      "states": [
+        {
+          "id": "strong",
+          "bps": 5000,
+          "signals": {
+            "high": 10000,
+            "low": 0
+          }
+        },
+        {
+          "id": "weak",
+          "bps": 5000,
+          "signals": {
+            "high": 0,
+            "low": 10000
+          }
+        }
+      ]
+    },
+    "simulation": {
+      "option": "pilot",
+      "trials": 100000,
+      "seeds": [
+        17,
+        42,
+        2026
+      ],
+      "dependencies": "conditional",
+      "rationale": "Draw one mutually exclusive annual outcome using the supplied conditional tree. Separate scenarios test changes to the inputs."
+    }
+  }
+}

@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id)
 const original = JSON.parse($('packet').textContent)
-const starting = assess(original)
+const starting = analyze(original)
 const edits = new Map()
 const names = {contribution:'Contribution',cost:'Implementation',expected:'Expected loss',severe:'Severe loss'}
 const statuses = {prohibited:'Excluded',eligible:'Eligible',review:'Review needed',policy:'Exception required'}
@@ -37,6 +37,10 @@ function paintHero(run) {
   add(lead,'div',run.exploratory ? 'What-if scenario' : 'Economic comparison','eyebrow')
   add(lead,'h2',run.recommendation,'large')
   add(lead,'p',run.next)
+  if (run.models && !run.edits.scenario) {
+    const reversal = run.sensitivity.find(s => s.changed)
+    if (reversal) add(lead,'p',reversal.label+' → '+reversal.recommendation,'signal')
+  }
   if (run.winner) {
     const other = run.rows.find(r => r.id === run.runnerUp)
     add(side,'div','Lead over '+other.label,'eyebrow')
@@ -60,9 +64,17 @@ function paintOptions(run) {
     if (r.id === base.id) badge.push('Baseline')
     if (r.id === run.winner) badge.push('Highest net')
     add(card,'div',badge.join(' · '),r.status === 'eligible' ? 'tag' : 'tag warn')
+    const model = run.models?.find(m => m.option === r.id)
+    const stress = run.sensitivity?.find(s => s.id === run.edits.scenario)
     for (const key of amounts) {
       const changed = Object.hasOwn(r.adjustments,key)
-      metric(card,names[key]+(changed ? ' *' : ''),r[key],changed ? null : o[key]?.source)
+      const scenarioSource = stress?.changes[r.id+'.'+key] !== undefined ? stress.source : null
+      const source = changed ? scenarioSource : (o[key]?.source ?? model?.source)
+      metric(card,names[key]+(changed ? ' *' : ''),r[key],source)
+    }
+    if (model) {
+      metric(card,'Control cost',r.spend,model.source)
+      add(card,'p',model.label+' · '+(model.issue || 'Losses calculated from the event paths below.'),'sub')
     }
     if (o.controls.length) {
       metric(card,'Control cost',r.spend)
@@ -133,12 +145,13 @@ function paintEvidence(run) {
 function paint() {
   current = null
   try {
-    const run = assess(original,Object.fromEntries(edits))
+    const run = analyze(original,Object.fromEntries(edits))
     paintHero(run)
     paintOptions(run)
     paintEvidence(run)
+    if (run.models) paintAdvanced(run)
     $('status').textContent = run.exploratory ? 'Exploratory changes · review required' : 'Original packet · '+original.mode
-    $('paper').textContent = legalOptions(run)
+    $('paper').textContent = legalAnalysis(run)
     $('draft').textContent = businessOptions(run)
     current = run
   } catch (err) {
@@ -149,6 +162,7 @@ function paint() {
     $('paper').textContent = 'Incomplete analysis'
   }
   for (const id of ['results','support','actions']) $(id).hidden = !current
+  $('analysis').hidden = !current?.models
   $('error').hidden = Boolean(current)
 }
 
@@ -157,7 +171,12 @@ function loadInputs() {
   for (const key of amounts) {
     const field = r.id+'.'+key
     const value = edits.has(field) ? edits.get(field) : r.base[key]
-    $(key).value = value === null ? '' : String(value/100)
+    const model = current?.models?.find(m => m.option === r.id)
+    const derived = model && ['expected','severe'].includes(key)
+    const fixed = current?.sensitivity?.find(s => s.id === edits.get('scenario'))?.changes[field] !== undefined
+    const shown = derived ? model[key] : fixed ? current.rows.find(o => o.id === r.id)[key] : value
+    $(key).readOnly = Boolean(derived || fixed)
+    $(key).value = shown === null ? '' : String(shown/100)
   }
   $('constraint').disabled = original.options.find(o => o.id === r.id).constraint !== 'eligible'
   $('constraint').value = edits.get(r.id+'.constraint') || ''
@@ -209,8 +228,8 @@ $('reset').onclick = () => {
   $('choose').value = starting.winner || original.baseline
   $('restoreStatus').textContent = ''
   $('restore').value = ''
-  loadInputs()
   paint()
+  loadInputs()
 }
 $('save').onclick = () => download('analysis.json',JSON.stringify(current,null,2))
 $('business').onclick = () => download('business-draft.txt',$('draft').textContent)
@@ -222,14 +241,166 @@ $('restore').onchange = async event => {
     const saved = JSON.parse(await file.text())
     if (saved.method !== starting.method || JSON.stringify(saved.input) !== JSON.stringify(original))
       throw new Error('Different packet')
-    assess(original,saved.edits)
+    analyze(original,saved.edits)
     edits.clear()
     for (const [key,value] of Object.entries(saved.edits)) edits.set(key,value)
-    loadInputs()
     paint()
+    loadInputs()
     $('restoreStatus').textContent = 'Recomputed from saved inputs.'
   } catch {
     $('restoreStatus').textContent = 'Cannot restore this file. Choose an analysis saved from this exact packet.'
+  }
+}
+
+function choice(field,label,options,initial) {
+  const select = add(add($('choices'),'label',label),'select')
+  select.id = field
+  if (initial) add(select,'option',initial).value = ''
+  for (const item of options) {
+    const o = add(select,'option',item.label)
+    o.value = item.id
+    o.disabled = item.available === false
+  }
+  select.onchange = () => {
+    if (select.value) edits.set(field,select.value)
+    else edits.delete(field)
+    $('restoreStatus').textContent = ''
+    paint()
+    loadInputs()
+  }
+}
+
+function inspect(parent,source) {
+  const button = add(parent,'button','View source')
+  button.onclick = () => showSource(source)
+}
+
+function paintPaths(run,m) {
+  const tree = original.advanced.trees.find(t => t.id === m.option)
+  const panel = add($('analysis'),'section')
+  const heading = add(panel,'div',undefined,'row')
+  add(heading,'h2',run.rows.find(r => r.id === m.option).label+' · Loss paths')
+  inspect(heading,m.source)
+  add(panel,'p',tree.rationale,'sub')
+  if (m.issue) add(panel,'p',m.issue,'warn')
+  else {
+    const metrics = add(panel,'div',undefined,'terms')
+    for (const [label,value] of [['Expected loss',m.expected],['95th percentile',m.exact.p95],
+      ['Average worst 5%',m.exact.worst5],['Severe path',m.severe]]) {
+      const card = add(metrics,'article')
+      add(card,'div',label,'eyebrow')
+      add(card,'h2',money(value))
+    }
+    add(panel,'p','Exact figures under the supplied assumptions. The worst 5% includes only the share of tied outcomes needed to fill that group.','sub')
+  }
+  const active = run.sensitivity.find(s => s.id === run.edits.scenario)
+  if (active) {
+    const row = add(panel,'div',undefined,'row')
+    add(row,'p','Stress assumptions · '+active.label,'sub')
+    inspect(row,active.source)
+  }
+  for (const path of m.paths) {
+    const card = add(panel,'article')
+    const line = add(card,'div',undefined,'row')
+    add(line,'b',path.path.map(b => b.label).join(' → '))
+    add(line,'b',chance(path.probability)+' · '+money(path.net))
+    const bar = add(card,'div',undefined,'bar')
+    bar.hidden = !m.severe
+    add(bar,'span').style.width = (m.severe ? Math.min(100,100*path.net/m.severe) : 0)+'%'
+    const costs = path.items.map(c => c.label+' '+money(c.cents)+(c.group ? ' ('+c.group+')' : ''))
+    add(card,'p',path.path.map(b => percent(b.bps)).join(' × ')+' · '+(costs.join(' + ') || 'No cost')+
+      (path.gross !== path.net ? ' · Gross '+money(path.gross)+' before limits and recoveries' : ''),'sub')
+    if (m.exact) add(card,'p','Contribution to expected loss · '+money(path.net*path.probability),'sub')
+  }
+  for (const g of m.groups)
+    add(panel,'p',g.id+' · '+(g.cap === null ? 'Uncapped' : 'Limit '+money(g.cap))+' · Recovery '+money(g.recovery),'sub')
+  if (m.packages.length > 1) {
+    const box = add(panel,'details')
+    box.open = true
+    add(box,'summary','What do the controls save?')
+    add(box,'p','Each measure costs money. Removing the same loss twice gives no additional credit.','sub')
+    const best = m.packages.reduce((a,b) => b.savings > a.savings ? b : a)
+    if (best.savings !== null) add(box,'p',best.savings > 0 ?
+      'Highest modeled savings · '+best.label+' · '+money(best.savings) : 'No tested package improves net value.')
+    for (const p of m.packages.slice(1)) {
+      const card = add(box,'article',undefined,m.id === p.id ? 'best' : '')
+      add(card,'h3',p.label+' · Net savings '+money(p.savings))
+      add(card,'p','Avoided '+money(p.avoided)+' less '+money(p.spend)+' in costs · Residual expected loss '+money(p.expected),'sub')
+      add(card,'p','Removed once · '+p.removed.join(', '),'sub')
+      if (p.breakEven !== null) add(card,'p',p.breakEven > 1 ? 'Cost exceeds the loss even at 100% probability.' :
+        'Break-even reduction in the chance of that loss · '+chance(p.breakEven),'sub')
+    }
+  }
+}
+
+function paintAdvanced(run) {
+  const panel = $('analysis')
+  panel.replaceChildren()
+  for (const select of $('choices').querySelectorAll('select')) select.value = edits.get(select.id) || ''
+  const selected = run.sensitivity.find(s => s.id === edits.get('scenario'))
+  $('summary').textContent = 'Original comparison · '+starting.recommendation+'. '+
+    (selected ? selected.reason+' This case overrides the corresponding fields below.' : 'Change a selection to recalculate. ')+
+    ' Event calculations are read-only in the assumption editor.'
+  if (run.study) {
+    const study = add(panel,'section')
+    const row = add(study,'div',undefined,'row')
+    add(row,'h2','Is more research worth it?')
+    inspect(row,original.advanced.study.source)
+    add(study,'p',studyText(run.study))
+    add(study,'p',original.advanced.study.reason,'sub')
+    add(study,'p','This compares the study states before the finding is known. Selecting a stress case does not change their weights.','sub')
+    for (const f of run.study.findings || []) metricFinding(study,f)
+  }
+  const list = run.sensitivity
+  if (list.length) {
+    const block = add(panel,'section')
+    add(block,'h2','What could change the choice?')
+    const switches = list.filter(s => s.changed).length
+    const unknown = list.some(s => s.changed === null)
+    add(block,'p',switches ? switches+' tested cases change the leading choice or create a tie.' :
+      unknown ? 'Some comparisons lack a supported ranking.' : 'No change across tested assumptions.')
+    add(block,'p','Compared with '+run.reference+' before selecting a stress case. Changes in the leading choice come first, then the largest shift in the difference between eligible options.','sub')
+    for (const s of list) {
+      const card = add(block,'article',undefined,selected === s ? 'best' : '')
+      const row = add(card,'div',undefined,'row')
+      add(row,'b',s.label+' · '+s.recommendation)
+      if (s.impact !== null) add(row,'span',money(s.impact)+' shift',s.changed ? 'tag warn' : 'tag')
+      add(card,'p',s.reason,'sub')
+      inspect(card,s.source)
+    }
+  }
+  for (const model of run.models) paintPaths(run,model)
+  const sim = run.simulation
+  if (sim) {
+    const block = add(panel,'section')
+    add(block,'h2','Simulation · '+sim.status+' · '+run.rows.find(r => r.id === sim.option).label)
+    add(block,'p',sim.stable ? 'The sampled losses agree with the exact model within the stated tolerances.' :
+      sim.reason+' Use explicit stress cases.',sim.stable ? '' : 'warn')
+    add(block,'p',sim.rationale+' Rankings always use exact calculations.','sub')
+    const detail = add(block,'details')
+    add(detail,'summary','Reproducibility and checks')
+    add(detail,'p',sim.algorithm+' · '+sim.trials.toLocaleString('en-US')+' trials requested per seed · '+sim.seeds.join(', '))
+    if (sim.stable) {
+      add(detail,'p','Four standard errors · Mean ±'+money(sim.limits.mean)+' · Worst 5% ±'+money(sim.limits.worst5),'sub')
+      for (const sample of sim.runs) add(detail,'p','Seed '+sample.seed+' · Mean '+money(sample.mean)+
+        ' · 95th percentile '+money(sample.p95)+' · Average worst 5% '+money(sample.worst5))
+    }
+  }
+}
+
+function metricFinding(parent,f) {
+  const row = add(parent,'div',undefined,'metric')
+  add(row,'span',f.signal+' · '+chance(f.probability))
+  add(row,'b',f.actions.join(' or '))
+}
+
+if (starting.models) {
+  $('version').textContent = 'v3 / C'
+  $('scenarios').hidden = false
+  $('resetScenario').onclick = () => $('reset').click()
+  if (starting.sensitivity.length) choice('scenario','Stress case',starting.sensitivity,'Original assumptions')
+  for (const m of starting.models) {
+    if (m.packages.length > 1) choice(m.option+'.package',starting.rows.find(r => r.id === m.option).label+' · Controls',m.packages)
   }
 }
 $('reset').click()

@@ -34,7 +34,7 @@ const topicQuestions = {
   }
 }
 
-export function intake(x) {
+export function intake(x,models = new Map()) {
   if (!Object.hasOwn(topicQuestions,x.topic)) throw new Error('topic — choose privacy or classification')
   const options = x.options || []
   const questions = []
@@ -55,14 +55,14 @@ export function intake(x) {
     if (o.contribution == null || o.cost == null) questions.push('Confirm annual contribution and implementation cost for ' + o.label + '.')
   }
   for (const k of Object.keys(prompts)) if (!critical.includes(k) && missing(k)) questions.push(prompts[k])
-  if (options.some(o => o.expected == null && o.constraint !== 'prohibited'))
+  if (options.some(o => o.expected == null && models.get(o.id)?.expected == null && o.constraint !== 'prohibited'))
     questions.push('What supports each annual expected loss? Leave unsupported estimates unknown.')
   return {next:questions[0] ?? null, questions}
 }
 
-export function researchPlan(x, host = 'offline', tools = {}) {
+export function researchPlan(x, host = 'offline', tools = {}, models) {
   if (!['codex','claude','offline'].includes(host)) throw new Error('Unsupported host')
-  const plan = intake(x)
+  const plan = intake(x,models)
   const scoped = x.scope?.external === true && x.mode === 'research' && x.scope?.confirmed === true && x.scope?.briefConfirmed === true &&
     typeof x.scope?.description === 'string' && x.scope.description.trim().length > 0
   const fallback = !tools.node ? 'Intake only. Calculation pending.' :

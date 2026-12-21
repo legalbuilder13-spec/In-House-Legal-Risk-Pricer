@@ -1,6 +1,27 @@
-# Legal Risk Pricer v3 · Releases A and B
+# Legal Risk Pricer v3 · Releases A, B and C
 
 Choose a seller cap comparison, a privacy launch or a marketplace scheduling decision. All examples are fictional. The offline report takes no external actions and never grants legal approval. Use a modern Node.js runtime in the v3 directory. No package installation is required.
+
+## Release C · Follow the cost of a decision
+
+Run from `v3`. Each command creates a new offline decision report. Open `decision.html` in the printed folder.
+
+```sh
+node bin/pricer.mjs compare examples/inquiry.json
+node bin/pricer.mjs compare examples/study.json
+node bin/pricer.mjs compare examples/unknown.json
+node --test tests/*.test.mjs
+```
+
+| Fictional exercise | Try this in the report | What to look for |
+|---|---|---|
+| [Inquiry](examples/inquiry.json) | Select **Audit only**, then **Audit and training**. Try **Higher stakes**. | Both controls avoid the same cost. The second adds expense without additional savings. A joint change in the adverse rate and loss amount reverses the choice. |
+| [Demand study](examples/study.json) | Compare strong and weak demand, then inspect **Simulation**. | The perfect study adds $5,000 after costs. A zero 95th percentile coexists with $200,000 average loss in the worst 5% and a $1M severe path. |
+| [Missing rate](examples/unknown.json) | Compare the two explicit stress cases. Restore the original. | Different choices at 1% and 5%. No underlying rate, supported ranking or simulation is supplied by those scenarios. |
+
+Choose an event model only when the ordering of events, overlapping costs or value of a finding matters. The [method and input guide](ADVANCED.md) describes the evidence checks, controls, study design and sampling limits. The case packet is the source of record. Save analysis keeps a draft. Restore in the matching report to repeat the calculations from the original inputs and selected assumptions. Earlier packets work without an advanced section.
+
+This is an implementation candidate. The checks exercise synthetic arithmetic and report behavior. Human review of the underlying assumptions, applicability and usefulness remains open.
 
 ## Release B · Compare product and compliance options
 

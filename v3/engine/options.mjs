@@ -35,7 +35,7 @@ function validateCase(x) {
   check(ids.size <= 12,'options','at most twelve options')
 }
 
-function computeOption(x,o,coverage,edits,gaps) {
+function computeOption(x,o,coverage,edits,gaps,model) {
   shape(o,['id','label','kind','constraint','reason','requires','contribution','cost','expected','severe','controls'],o.id)
   textField(o.label,o.id+'.label')
   textField(o.reason,o.id+'.reason')
@@ -81,7 +81,9 @@ function computeOption(x,o,coverage,edits,gaps) {
     }
     return item.cents
   }
-  const base = Object.fromEntries(amounts.map(key => [key,readAmount(o[key],key)]))
+  const base = Object.fromEntries(amounts.map(key => [key,
+    model && ['expected','severe'].includes(key) ? model[key] : readAmount(o[key],key)]))
+  if (model?.issue) issues.push(model.issue)
   const adjustments = Object.fromEntries(Object.entries(edits).filter(([key]) => key.startsWith(o.id+'.'))
     .map(([key,value]) => [key.split('.')[1],value]))
   for (const [key,value] of Object.entries(adjustments)) {
@@ -89,7 +91,7 @@ function computeOption(x,o,coverage,edits,gaps) {
   }
   const values = {...base,...adjustments}
   const {contribution,cost,expected,severe} = values
-  let spend = 0
+  let spend = model ? model.spend : 0
   const avoided = new Map()
   for (const c of o.controls) {
     shape(c,['id','lossId','cost','avoided'],o.id+'.control')
@@ -111,7 +113,7 @@ function computeOption(x,o,coverage,edits,gaps) {
     expected,severe,spend,savings,residual,beforeLoss,net}
 }
 
-export function assess(x,edits = {}) {
+export function assess(x,edits = {},models = new Map()) {
   validateCase(x)
   const coverage = evidence(x)
   const gaps = [...coverage.gaps]
@@ -123,7 +125,7 @@ export function assess(x,edits = {}) {
     check(x.options.some(o => amounts.some(field => key === o.id+'.'+field)),key,'unknown assumption')
     if (value !== null) cents(value,key,key.endsWith('.contribution'))
   }
-  const rows = x.options.map(o => computeOption(x,o,coverage,edits,gaps))
+  const rows = x.options.map(o => computeOption(x,o,coverage,edits,gaps,models.get(o.id)))
   check(new Set(rows.map(r => r.kind)).size === rows.length,'kind','choose distinct alternatives for the business brief')
   const baseline = rows.find(r => r.id === x.baseline)
   for (const r of rows) {
@@ -143,7 +145,7 @@ export function assess(x,edits = {}) {
     tie ? 'Compare severe downside and operational conditions before deciding.' :
     'Confirm the implementation assumptions and downside before deciding.'
   const exploratory = Object.keys(edits).length > 0
-  const interview = intake(x)
+  const interview = intake(x,models)
   const missing = eligible.find(r => r.net === null)
   if (missing && !interview.next) {
     const what = missing.contribution === null ? 'annual contribution' : missing.cost === null ? 'implementation cost' :
@@ -152,7 +154,7 @@ export function assess(x,edits = {}) {
     interview.questions.unshift(interview.next)
   }
   return {method:'release-b.1',input:structuredClone(x),edits:{...edits},exploratory,rows,coverage,gaps,
-    intake:interview,research:researchPlan(x,'offline',{node:true}),winner,recommendation,next,lead,
+    intake:interview,research:researchPlan(x,'offline',{node:true},models),winner,recommendation,next,lead,
     runnerUp:winner ? second.id : null,switchCost:winner ? first.cost+lead : null,
     tied:tie ? ranked.filter(r => r.net === first.net).map(r => r.id) : []}
 }
@@ -173,6 +175,7 @@ export function businessOptions(run) {
   if (run.winner) result.push('Review the leading option ('+byId(run.winner)+') against the closest alternative ('+byId(run.runnerUp)+').')
   else result.push(run.tied.length ? 'The leading options are tied.' : 'Keep the decision open.')
   if (run.rows.some(r => r.status !== 'eligible')) result.push('Leave restricted or unresolved alternatives out of the decision.')
+  if (run.models?.some(m => m.id)) result.push('Confirm the selected controls will operate as modeled before relying on any savings.')
   if (run.input.topic === 'privacy') result.push('Confirm the retention period, permissions and deletion test with Product.')
   else result.push('Confirm how workers decline assignments and whether declining affects future offers.')
   result.push(run.next,'The business owner decides after the required reviews. No approval recorded.')
@@ -202,8 +205,7 @@ export function legalOptions(run) {
   return lines.join('\n')
 }
 
-export function changes(previous,current) {
-  const old = assess(previous)
+export function changes(previous,current,old = assess(previous)) {
   check(current.input.id === previous.id && current.input.revision > previous.revision &&
     current.input.asOf >= previous.asOf && current.input.topic === previous.topic &&
     current.input.fictional === previous.fictional,'refresh','use a later revision of the same case')
